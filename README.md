@@ -2,7 +2,9 @@
 
 Statik site, derleme adımı yok. Vercel'de **Framework Preset: Other** seçip olduğu gibi yayınlayın.
 
-- `index.html` – sayfa ve stiller
+- `index.html` – sayfa
+- `stil.css` – tasarım (renkler logodan: siyah, beyaz, turuncu)
+- `logo/` – csmseramik.com'daki logo: üst çubuk, altbilgi ve sekme ikonu
 - `urunler.js` – ürün listesi (ad, marka, ebat, renk)
 - `karo/` – ürün fotoğraflarından düzleştirilmiş karo yüzleri (`<id>.jpg`, `n` adet yan yana)
 - `karo.js` – karo çizimi, döşeme düzenleri, render katmanlarının birleştirilmesi
@@ -16,6 +18,6 @@ Sahneleri yeniden üretmek için (Python 3.13): `pip install bpy==5.3.1 pillow`,
 
 Yerelde çalıştırma: `python3 -m http.server`
 
-`vercel.json` önizleme sürümünü arama motorlarından gizler. Site gerçekten yayına alınırken bu dosyadaki `X-Robots-Tag` başlığını ve sayfanın üstündeki "Tasarım önerisidir" şeridini kaldırın.
+`vercel.json` önizleme sürümünü arama motorlarından gizler. Site gerçekten yayına alınırken bu dosyadaki `X-Robots-Tag` başlığını ve altbilgideki "Tasarım önerisidir" satırını kaldırın.
 
 İkonlar: Phosphor Icons 2.1.1 (MIT).
