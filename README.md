@@ -5,9 +5,14 @@ Statik site, derleme adımı yok. Vercel'de **Framework Preset: Other** seçip o
 - `index.html` – sayfa ve stiller
 - `urunler.js` – ürün listesi (ad, marka, ebat, renk)
 - `karo/` – ürün fotoğraflarından düzleştirilmiş karo yüzleri (`<id>.jpg`, `n` adet yan yana)
-- `karo.js` – karo çizimi, döşeme düzenleri, oda sahneleri
-- `app.js` – duvar denemesi, katalog, teklif listesi, form
-- `bar|banyo|mutfak|hamam|dus.jpg` – Blender ile hazırlanmış mekân görselleri
+- `karo.js` – karo çizimi, döşeme düzenleri, render katmanlarının birleştirilmesi
+- `app.js` – stüdyo, katalog, teklif listesi, uygulama galerisi, Mainzu, kataloglar, form
+- `sahne/` – Blender katmanları: `-on` (eşyalar), `-isik` (duvardaki ışık ve gölge), `-parlak` (sır yansıması)
+- `blender/sahneler.py` – sahnelerin modeli; katmanları yeniden üretir
+- `foto/` – csmseramik.com'daki uygulama, bar önü, Mainzu ve katalog görselleri
+- `bar|banyo|mutfak|hamam|dus.jpg` – "Hazır fikirler" kartları
+
+Sahneleri yeniden üretmek için (Python 3.13): `pip install bpy==5.3.1 pillow`, ardından `python blender/sahneler.py banyo` (`mutfak`, `bar`, `ebat`). Hızlı önizleme: `python blender/sahneler.py banyo 0.3 24 <klasör>`.
 
 Yerelde çalıştırma: `python3 -m http.server`
 

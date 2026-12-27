@@ -1,5 +1,5 @@
 {
-  const { P, PAT, SC, ebat, fmt, can, defPat, draw, swatch, load } = K, $ = i => document.getElementById(i), TEL = '905373970768';
+  const { P, PAT, SC, ebat, fmt, can, defPat, draw, swatch, load, sahne } = K, $ = i => document.getElementById(i), TEL = '905373970768';
   const wa = t => `https://wa.me/${TEL}?text=${encodeURIComponent(t)}`;
   const ic = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`, ODA = { banyo: 'bathtub', mutfak: 'cooking-pot', bar: 'coffee' };
   // Döşeme şekillerinin küçük krokileri
@@ -13,50 +13,72 @@
   let st = { p: 0, oda: 'banyo', pat: 'dik', derz: 'Beyaz', over: [], fir: 1 }, list = [];
   try { list = (JSON.parse(localStorage.getItem('csm-liste-2')) || []).filter(q => P[q.id]); } catch { }
 
-  /* ---- Duvar ---- */
-  const cv = $('cv'); let o = null, raf = 0, ov = new Map();
+  /* ---- Stüdyo ---- */
+  const cv = $('cv'); let o = null, raf = 0, ov = new Map(), sekme = 'karo', renk = '';
   const base = () => ({ oda: st.oda, p: P[st.p], pat: st.pat, derz: DERZ[st.derz], over: ov });
   let sira = 0;
   async function paint(anim, org) {
-    const no = ++sira, gerek = [st.p, ...new Set(ov.values())].map(i => P[i]);
-    if (!o) draw(cv, o = base());
-    await Promise.all(gerek.map(load)); if (no !== sira) return;
-    cancelAnimationFrame(raf); let prev = null;
-    // Zemin ve eski karolar altta kalır, yeniler üstüne yerleşir
-    if (anim && !calm.matches && o) { prev = K.mk(cv.width, cv.height); const q = prev.getContext('2d'); q.drawImage(cv, 0, 0); }
-    o = { ...base(), prev, org }; if (!prev) { draw(cv, o); return; }
-    const t0 = performance.now(), step = n => { o.t = n - t0; if (draw(cv, o)) raf = requestAnimationFrame(step); else { o.t = null; o.prev = null; draw(cv, o); } }; raf = requestAnimationFrame(step);
+    const no = ++sira, gerek = [st.p, ...new Set(ov.values())].map(i => P[i]), k = sahne(st.oda);
+    await Promise.all([k.ok, ...gerek.map(load)]); if (no !== sira) return;
+    cancelAnimationFrame(raf); raf = 0; const once = o, ayni = once && once.oda === st.oda;
+    // Oda değişirse eski görüntü yumuşakça silinir
+    if (once && !ayni && !calm.matches) { const e = K.mk(cv.width, cv.height); e.getContext('2d').drawImage(cv, 0, 0); e.className = 'eski'; cv.after(e); e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 480, easing: 'ease' }).onfinish = () => e.remove(); }
+    // Eski karolar altta kalır, yeniler üstüne yerleşir
+    let prev = null; if (anim && ayni && !calm.matches && once.duvar) { prev = K.mk(once.duvar.width, once.duvar.height); prev.getContext('2d').drawImage(once.duvar, 0, 0); }
+    o = { ...base(), prev, org }; if (once && ayni && !anim && once.p === o.p && once.pat === o.pat) { o.list = once.list; o.yan = once.yan; o.yanW = once.yanW; o.yanH = once.yanH; }
+    if (!prev) { draw(cv, o); return; }
+    const t0 = performance.now(), step = n => { o.t = Math.max(0, n - t0); if (draw(cv, o)) raf = requestAnimationFrame(step); else { raf = 0; o.t = null; o.prev = null; draw(cv, o); } }; raf = requestAnimationFrame(step);
   }
   const press = (box, f) => [...box.children].forEach(b => b.setAttribute('aria-pressed', f(b)));
+  const esler = () => { const p = P[st.p]; return P.filter(q => q.id !== p.id && q.w === p.w && q.h === p.h && !q.hex === !p.hex).sort((a, b) => (b.gor === p.gor) - (a.gor === p.gor)); };
+  let fircaIcin = -1;
   function sync() {
     const p = P[st.p]; if (!can(p, st.pat)) st.pat = defPat(p);
-    $('now').innerHTML = `${p.ad} <span>${p.marka ? p.marka + ', ' : ''}${ebat(p)}</span>`; cv.setAttribute('aria-label', `${SC[st.oda].ad} sahnesinde ${p.ad} ${ebat(p)}, ${PAT[st.pat]} döşeme, ${st.derz} derz`);
-    press($('sw'), b => +b.dataset.i === st.p); press($('oda'), b => b.dataset.k === st.oda); press($('pat'), b => b.dataset.k === st.pat); press($('derz'), b => b.dataset.k === st.derz);
+    $('now').innerHTML = `${p.ad}<span>${p.marka ? p.marka + ', ' : ''}${ebat(p)}</span>`; cv.setAttribute('aria-label', `${SC[st.oda].ad} sahnesinde ${p.ad} ${ebat(p)}, ${PAT[st.pat]} döşeme, ${st.derz} derz`);
+    press($('sw'), b => +b.dataset.i === st.p); press($('oda'), b => b.dataset.k === st.oda); press($('pat'), b => b.dataset.k === st.pat); press($('derz'), b => b.dataset.k === st.derz); press($('fireb'), b => b.dataset.v === $('fire').value);
     [...$('pat').children].forEach(b => b.disabled = !can(p, b.dataset.k));
-    const es = P.filter(q => q.id !== p.id && q.w === p.w && q.h === p.h); if (!es.some(q => q.id === st.fir)) st.fir = es[0]?.id ?? -1;
-    $('firca').innerHTML = es.length ? es.map(q => `<option value="${q.id}">${q.ad}</option>`).join('') : '<option value="-1">Bu ebatta başka karo yok</option>'; $('firca').value = st.fir; $('firca').disabled = $('mix').disabled = $('unmix').disabled = !es.length;
-    $('mixh').textContent = es.length ? 'Tek tek değiştirmek için resimdeki karolara dokunun.' : 'Karıştırmak için 10 × 10 veya 10 × 30 gibi bir ebat seçin.'; sum();
+    const es = esler(); if (!es.some(q => q.id === st.fir)) st.fir = es[0]?.id ?? -1; $('mix').disabled = $('unmix').disabled = !es.length;
+    if (fircaIcin !== st.p) { fircaIcin = st.p; $('firca').innerHTML = es.map(q => `<button type="button" data-i="${q.id}"><canvas></canvas>${q.ad}</button>`).join(''); if (sekme === 'mix') fircaCiz(); }
+    press($('firca'), b => +b.dataset.i === st.fir);
+    $('mixh').textContent = es.length ? 'İkinci karoyu seçin, sonra duvarda istediğiniz yere dokunun.' : 'Bu ebatta başka karo yok. 10 × 10 veya 10 × 30 gibi bir ebat seçin.'; sum();
   }
+  const fircaCiz = () => $('firca').querySelectorAll('canvas').forEach(c => { if (!c.dataset.ok) { c.dataset.ok = 1; later(() => c.isConnected && swatch(c, P[c.parentNode.dataset.i], 62)); } });
+  function ac(k) {
+    sekme = k; document.querySelectorAll('.tabs button').forEach(b => { const v = b.dataset.p === k; b.setAttribute('aria-selected', v); b.tabIndex = v ? 0 : -1; $('t-' + b.dataset.p).hidden = !v; }); if (k === 'mix') fircaCiz();
+    if (k === 'mix' && st.fir >= 0) ipucu('Değiştirmek için karolara dokunun');
+  }
+  let ipT; function ipucu(t, ms = 4200) { $('ipucu').lastElementChild.textContent = t; $('ipucu').classList.remove('yok'); clearTimeout(ipT); ipT = setTimeout(() => $('ipucu').classList.add('yok'), ms); }
   function calc() { const p = P[st.p], m = num($('en').value) * num($('boy').value), f = 1 + $('fire').value / 100; return { m, al: Math.ceil(m * f * 10) / 10, n: Math.ceil(m * f * 1e4 / (p.w * p.h * (p.hex ? .75 : 1))) }; }
   function wallText() { const p = P[st.p], c = calc(), mixed = [...new Set(ov.values())].map(i => P[i].ad); return `Merhaba, şu seramik için fiyat ve stok bilgisi alabilir miyim?\n${p.ad}${p.marka ? ' (' + p.marka + ')' : ''}, ${ebat(p)}${mixed.length ? '\nKarışım: ' + mixed.join(', ') : ''}\nDöşeme: ${PAT[st.pat]}, derz: ${st.derz}${c.m ? `\nYaklaşık ${tr(c.al)} m² (fire dâhil)` : ''}`; }
-  function sum() { const c = calc(), p = P[st.p]; $('sum').textContent = c.m ? `${tr(c.al)} m² alın${p.bilinmez ? '' : `, yaklaşık ${tr(c.n, 0)} karo`}` : 'En ve yüksekliği metre olarak yazın'; $('heroWa').href = wa(wallText()); }
+  function sum() { const c = calc(), p = P[st.p]; $('sum').textContent = c.m ? `${$('en').value} × ${$('boy').value} m duvar için ${tr(c.al)} m²${p.bilinmez ? '' : `, yaklaşık ${tr(c.n, 0)} karo`}` : 'Metraj için duvar ölçüsünü metre olarak yazın'; $('heroWa').href = wa(wallText()); }
   function pick(i, org) { const same = P[i].w === P[st.p].w && P[i].h === P[st.p].h; st.p = i; if (!same) st.pat = defPat(P[i]); ov = new Map(); sync(); paint(true, org); }
 
+  const RENK = { 'Beyaz': '#f4f2ec', 'Bej': '#dcc9a6', 'Gri': '#a4a8ab', 'Kahve': '#8a5f3f', 'Siyah': '#23262a', 'Mavi': '#2f5fb8', 'Yeşil': '#4c8a63', 'Sarı': '#e3ab2b', 'Kırmızı': '#b23a2c', 'Karışık': 'conic-gradient(#e2492c,#e3ab2b,#4c8a63,#2f5fb8,#e2492c)' };
+  $('renk').innerHTML = Object.entries(RENK).filter(([k]) => P.some(p => p.renk === k)).map(([k, v]) => `<button type="button" data-k="${k}" aria-label="${k}" title="${k}" aria-pressed="false"><i style="background:${v}"></i></button>`).join('');
   $('sw').innerHTML = P.map(p => `<button type="button" data-i="${p.id}"><canvas></canvas>${p.ad}</button>`).join('');
-  $('oda').innerHTML = Object.entries(SC).map(([k, v]) => `<button type="button" data-k="${k}">${ic(ODA[k])}${v.ad}</button>`).join('');
+  $('oda').innerHTML = Object.keys(ODA).map(k => `<button type="button" data-k="${k}" aria-label="${SC[k].ad}">${ic(ODA[k])}<span>${SC[k].ad}</span></button>`).join('');
   $('pat').innerHTML = Object.entries(PAT).map(([k, v]) => `<button type="button" data-k="${k}">${kro(KRO[k])}${v}</button>`).join('');
-  $('derz').innerHTML = Object.entries(DERZ).map(([k, v]) => `<button type="button" data-k="${k}" aria-label="${k}" title="${k}" style="background:${v}"></button>`).join('');
+  $('derz').innerHTML = Object.entries(DERZ).map(([k, v]) => `<button type="button" data-k="${k}"><i style="background:${v}"></i>${k}</button>`).join('');
   const on = (id, f) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) f(b); });
+  on('renk', b => { renk = renk === b.dataset.k ? '' : b.dataset.k; press($('renk'), q => q.dataset.k === renk); [...$('sw').children].forEach(q => q.hidden = !!renk && P[q.dataset.i].renk !== renk); $('sw').scrollTo(0, 0); });
   on('sw', b => pick(+b.dataset.i)); on('oda', b => { st.oda = b.dataset.k; ov = new Map(); sync(); paint(); }); on('pat', b => { st.pat = b.dataset.k; ov = new Map(); sync(); paint(true); }); on('derz', b => { st.derz = b.dataset.k; sync(); paint(); });
-  $('firca').addEventListener('change', e => st.fir = +e.target.value);
-  $('mix').addEventListener('click', () => { ov = new Map(); o.list.forEach((_, i) => Math.random() < .38 && ov.set(i, st.fir)); sync(); paint(true); });
+  on('firca', b => { st.fir = +b.dataset.i; sync(); if (!ov.size) $('mix').click(); }); on('fireb', b => { $('fire').value = b.dataset.v; sync(); });
+  document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ac(b.dataset.p); });
+  document.querySelector('.tabs').addEventListener('keydown', e => { const y = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!y) return; const l = [...e.currentTarget.children], b = l[(l.findIndex(q => q.dataset.p === sekme) + y + l.length) % l.length]; ac(b.dataset.p); b.focus(); });
+  $('mix').addEventListener('click', () => { if (!o?.list) return; ov = new Map(); o.list.forEach((_, i) => Math.random() < .38 && ov.set(i, st.fir)); sync(); paint(true); });
   $('unmix').addEventListener('click', () => { ov = new Map(); sync(); paint(true); });
   cv.addEventListener('click', e => {
-    if (st.fir < 0 || !o?.list) return; const b = cv.getBoundingClientRect(), x = (e.clientX - b.left - b.width / 2) / o.S, y = (e.clientY - b.top) / o.S, p = P[st.p], Q = SC[st.oda].reg(o.V); if (y < Q.y || y > Q.y + Q.h) return;
+    if (!o?.list) return; if (st.fir < 0) return ipucu('Bu ebatta karıştıracak başka karo yok');
+    const b = cv.getBoundingClientRect(), x = (e.clientX - b.left - o.X) / o.S, y = (e.clientY - b.top - o.Y) / o.S, p = P[st.p], Q = o.Q; if (y < Q.y || y > Q.y + Q.h) return;
     const i = o.list.findIndex(q => { const c = Math.cos(-q.r), s = Math.sin(-q.r), X = x - q.x, Y = y - q.y; return Math.abs(X * c - Y * s) <= p.w / 2 + .2 && Math.abs(X * s + Y * c) <= p.h / 2 + .2; });
-    if (i < 0) return; ov.get(i) === st.fir ? ov.delete(i) : ov.set(i, st.fir); sum(); paint();
+    if (i < 0) return; if (sekme !== 'mix') ac('mix'); ov.get(i) === st.fir ? ov.delete(i) : ov.set(i, st.fir); sum(); paint();
   });
-  for (const i of ['en', 'boy', 'fire']) $(i).addEventListener('input', sum);
+  for (const i of ['en', 'boy']) $(i).addEventListener('input', sum);
+  $('t-met').addEventListener('click', e => { const b = e.target.closest('[data-ad]'); if (!b) return; const i = $(b.dataset.ad); i.value = fmt(Math.max(.1, Math.round((num(i.value) + b.dataset.y * .1) * 10) / 10)); sum(); });
+  // Öneri: renk uyumu bozulmasın diye karışım yalnız küçük sırlı karolarda yapılır
+  $('sans').addEventListener('click', () => { const r = a => a[Math.random() * a.length | 0], l = P.filter(p => p.id !== st.p && p.gor !== 'Taş ve beton'); st.oda = r(Object.keys(ODA)); st.p = r(l).id; const p = P[st.p]; st.pat = r(Object.keys(PAT).filter(k => can(p, k))); st.derz = r(['Beyaz', 'Gri', 'Bej']); ov = new Map(); sync(); paint(true); ipucu(`${p.ad}, ${PAT[st.pat].toLocaleLowerCase('tr')} döşeme`); });
+  $('foto').addEventListener('click', () => { if (o) cv.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `csm-${st.oda}-${P[st.p].slug}.jpg`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); ipucu('Görsel indirildi'); }, 'image/jpeg', .92); });
+  if (!document.fullscreenEnabled) $('tam').hidden = true; $('tam').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : $('stu').requestFullscreen());
 
   /* ---- Çizim kuyruğu: küçük resimler kareler arasına yayılır ---- */
   const q = []; let run = false; const later = f => { q.push(f); if (!run) { run = true; requestAnimationFrame(pump); } };
@@ -64,18 +86,22 @@
 
   /* ---- Ürünler ---- */
   const uniq = f => [...new Set(P.map(f).filter(Boolean))], opt = (id, all, v) => $(id).innerHTML = `<option value="">${all}</option>` + v.map(a => `<option>${a}</option>`).join('');
-  opt('fe', 'Tüm ebatlar', [...P].filter(p => !p.bilinmez).sort((a, b) => a.w * a.h - b.w * b.h).map(ebat).filter((v, i, a) => a.indexOf(v) === i)); opt('fr', 'Tüm renkler', uniq(p => p.renk).sort((a, b) => a.localeCompare(b, 'tr'))); opt('fg', 'Tüm görünümler', uniq(p => p.gor)); opt('fm', 'Tüm markalar', uniq(p => p.marka).sort((a, b) => a.localeCompare(b, 'tr')));
+  opt('fe', 'Tüm ebatlar', [...P].filter(p => !p.bilinmez).sort((a, b) => a.w * a.h - b.w * b.h).map(ebat).filter((v, i, a) => a.indexOf(v) === i)); opt('fr', 'Tüm renkler', uniq(p => p.renk).sort((a, b) => a.localeCompare(b, 'tr'))); opt('fg', 'Tüm görünümler', uniq(p => p.gor));
+  const GOR = { 'Sırlı': 'sirli', Metro: 'metro', Desenli: 'desen', Mermer: 'mermer', 'Taş ve beton': 'tas', 'Ahşap': 'tahta', Terrazzo: 'terrazzo' };
+  $('gor').innerHTML = `<button type="button" data-k="">${ic('grid-four')}Hepsi</button>` + Object.keys(GOR).filter(k => P.some(p => p.gor === k)).map(k => `<button type="button" data-k="${k}">${ic(GOR[k])}${k}</button>`).join('');
+  on('gor', b => { $('fg').value = b.dataset.k; lim = 12; show(); });
+  opt('fm', 'Tüm markalar', uniq(p => p.marka).sort((a, b) => a.localeCompare(b, 'tr')));
   const OK = ic('check') + 'Listede'; let lim = 12;
   function show() {
     const t = low($('ara').value.trim()), [e, r, g, m] = ['fe', 'fr', 'fg', 'fm'].map(i => $(i).value);
     const f = P.filter(p => (!e || ebat(p) === e) && (!r || p.renk === r) && (!g || p.gor === g) && (!m || p.marka === m) && t.split(/\s+/).every(w => low(`${p.ad} ${p.marka} ${ebat(p)} ${p.w}x${p.h} ${p.renk} ${p.gor}`).includes(w)));
-    $('cnt').textContent = `${f.length} ürün`; $('sil').hidden = !(t || e || r || g || m); $('daha').hidden = f.length <= lim;
+    $('cnt').textContent = `${f.length} ürün`; press($('gor'), b => b.dataset.k === g); $('sil').hidden = !(t || e || r || g || m); $('daha').hidden = f.length <= lim;
     $('grid').innerHTML = f.length ? f.slice(0, lim).map(p => `<article class="it"><button class="pic" type="button" data-d="${p.id}" aria-label="${p.ad} ayrıntıları"><canvas data-c="${p.id}"></canvas></button><h3>${p.ad}</h3><p>${ebat(p)}${p.marka ? ', ' + p.marka : ''}</p><div class="row"><button class="b s" type="button" data-t="${p.id}">${ic('paint-roller')}Duvarda dene</button><button class="b s" type="button" data-a="${p.id}">${list.some(q => q.id === p.id) ? OK : ic('plus') + 'Listeye ekle'}</button></div></article>`).join('') : '<p class="empty">Bu filtrelerle ürün yok. Bir filtreyi kaldırın veya aradığınızı WhatsApp\'tan yazın.</p>';
     $('grid').querySelectorAll('canvas').forEach(c => later(() => c.isConnected && swatch(c, P[c.dataset.c])));
   }
   for (const i of ['ara', 'fe', 'fr', 'fg', 'fm']) $(i).addEventListener('input', () => { lim = 12; show(); });
   $('sil').addEventListener('click', () => { for (const i of ['ara', 'fe', 'fr', 'fg', 'fm']) $(i).value = ''; lim = 12; show(); }); $('daha').addEventListener('click', () => { lim += 12; show(); });
-  const goWall = i => { pick(i); $('ust').scrollIntoView(); };
+  const goWall = i => { pick(i); yukari(); };
   $('grid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.t) goWall(+b.dataset.t); else if (b.dataset.a) { add(+b.dataset.a); b.innerHTML = OK; } else if (b.dataset.d) detail(+b.dataset.d); });
 
   /* ---- Ayrıntı ---- */
@@ -94,32 +120,70 @@
   $('lb').addEventListener('input', e => { list.find(q => q.id === +e.target.dataset.m).m = e.target.value.slice(0, 8); save(); ltext(); }); $('lb').addEventListener('click', e => { const r = e.target.closest('[data-r]')?.dataset.r; if (r) { list = list.filter(q => q.id !== +r); save(); lshow(); show(); } });
   $('ekle').addEventListener('click', () => { const c = calc(); add(st.p, c.m ? fmt(c.al) : ''); for (const i of new Set(ov.values())) add(i); show(); $('lst').showModal(); lshow(); });
 
-  /* ---- Ebat cetveli ---- */
-  const EB = [[7.5, 15, 'Metro karosu. Dar tezgâh aralarında ve kolon kaplamasında rahat döşenir.'], [10, 10, 'Küçük kare. Renk karıştırmaya ve bar önlerine çok uygun, derz çizgisi boldur.'], [10, 30, 'İnce uzun fırça karo. Dikey dizilirse tavanı yüksek gösterir.'], [20, 20, 'Desenli karoların klasik ebadı. Motif dört karoda bir tamamlanır.'], [30, 60, 'Banyo duvarlarının alışılmış ebadı. Az fireyle döşenir.'], [45, 45, 'Orta boy kare. Kafe ve ev zeminlerinde sık kullanılır.'], [60, 60, 'Geniş zeminler için. Zeminin düzgün olması önemlidir.'], [60, 120, 'Büyük plaka. Derzi azdır, taşıma ve kesim için deneyimli usta ister.']];
-  let eb = 7; function scale() {
-    const s = $('olcek'), W = s.clientWidth, H = s.clientHeight, small = W < 640, sz = small ? [EB[eb]] : EB, k = Math.min((H - 34) / 212, W / (small ? 230 : 560)), y = H - 28; let x = 0, h = '';
-    const tot = 90 + 62 + sz.reduce((a, e) => a + e[0] + (small ? 20 : 24), 0); x = Math.max(0, (W / k - tot) / 2);
-    const X = v => (v * k).toFixed(1), Y = v => (y - v * k).toFixed(1), tx = (a, t, b) => `<text x="${X(a)}" y="${y + 20}" text-anchor="middle" font-size="14" font-weight="${b ? 700 : 400}" fill="#fff">${t}</text>`;
-    h += `<rect x="${X(x)}" y="${Y(210)}" width="${X(82)}" height="${X(210)}" fill="#c3e8eb"/><rect x="${X(x + 5)}" y="${Y(205)}" width="${X(72)}" height="${X(205)}" fill="#27a5b4"/><rect x="${X(x + 15)}" y="${Y(192)}" width="${X(52)}" height="${X(80)}" fill="#1f8e9c"/><rect x="${X(x + 15)}" y="${Y(100)}" width="${X(52)}" height="${X(84)}" fill="#1f8e9c"/><circle cx="${X(x + 70)}" cy="${Y(100)}" r="${X(2.6)}" fill="#f4d58a"/>` + tx(x + 41, '210 cm'); x += 90;
-    const c = x + 25; h += `<g><circle cx="${X(c)}" cy="${Y(158)}" r="${X(11)}" fill="#f3c9a5"/><path d="M${X(c - 12)} ${Y(159)}a${X(12)} ${X(12)} 0 0 1 ${X(24)} 0q${X(-9)} ${X(-7)} ${X(-24)} 0" fill="#2a1a14"/><path d="M${X(c - 11)} ${Y(82)}L${X(c - 10)} ${Y(3)}h${X(8)}L${X(c)} ${Y(74)}L${X(c + 2)} ${Y(3)}h${X(8)}L${X(c + 11)} ${Y(82)}z" fill="#0b1c4a"/><path d="M${X(c - 19)} ${Y(138)}q${X(19)} ${X(-10)} ${X(38)} 0L${X(c + 21)} ${Y(84)}h${X(-7)}L${X(c + 12)} ${Y(78)}h${X(-24)}L${X(c - 14)} ${Y(84)}h${X(-7)}z" fill="#ef5f42"/></g>` + tx(c, '170 cm'); x += 58;
-    const cs = ['#fff', '#ffb9a8', '#fff', '#a9dfe5', '#fff', '#c9d6fb', '#fff', '#ffd9a0']; sz.forEach(e => { const i = EB.indexOf(e), a = i === eb; h += `<g data-e="${i}" style="cursor:pointer"><rect x="${X(x)}" y="${Y(e[1])}" width="${X(e[0])}" height="${X(e[1])}" fill="${a ? '#ef5f42' : cs[i]}"/><rect x="${X(x)}" y="${Y(e[1])}" width="${X(e[0])}" height="${X(e[1])}" fill="none" stroke="#0b1c4a" stroke-opacity=".3"/></g>` + (small || e[0] * k + 24 * k > 62 || a ? tx(x + e[0] / 2, `${fmt(e[0])} × ${fmt(e[1])}`, a) : ''); x += e[0] + 24; });
-    s.innerHTML = `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#fff" stroke-opacity=".6"/>` + h; $('ebt').textContent = EB[eb][2]; press($('ebs'), b => +b.dataset.e === eb);
+  /* ---- Ebat sahnesi: Blender odasında gerçek ölçekli karolar ---- */
+  const EB = [[7.5, 15, 'Metro karosu. Dar tezgâh aralarında ve kolon kaplamasında rahat döşenir.', 'metro-yesil'], [10, 10, 'Küçük kare. Renk karıştırmaya ve bar önlerine çok uygun, derz çizgisi boldur.', 'amber'], [10, 30, 'İnce uzun fırça karo. Dikey dizilirse tavanı yüksek gösterir.', 'verona-yesil'], [20, 20, 'Desenli karoların klasik ebadı. Motif dört karoda bir tamamlanır.', 'robinia'], [30, 60, 'Banyo duvarlarının alışılmış ebadı. Az fireyle döşenir.', 'pulpis'], [45, 45, 'Orta boy kare. Kafe ve ev zeminlerinde sık kullanılır.', 'solo'], [60, 60, 'Geniş zeminler için. Zeminin düzgün olması önemlidir.', 'onix-alavastro'], [60, 120, 'Büyük plaka. Derzi azdır, taşıma ve kesim için deneyimli usta ister.', 'antik-green']];
+  let eb = 7, ebY = [];
+  async function scale() {
+    const c = $('olcek'), s = SC.ebat, k = K.sahne('ebat'), slug = EB.map(e => P.find(p => p.slug === e[3])); await Promise.all([k.ok, document.fonts?.load('700 15px Gabarito'), ...slug.map(load)]);
+    press($('ebs'), b => +b.dataset.e === eb); $('ebt').textContent = EB[eb][2];
+    const b = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), W = c.width = Math.round(b.width * d), H = c.height = Math.round(b.height * d), x = c.getContext('2d'), dar = b.width < 700, S = Math.max(W / s.en, H / s.boy), w = s.en * S, h = s.boy * S, X = dar ? Math.max(W - w, -12 * S) : (W - w) / 2, Y = H - h; x.imageSmoothingQuality = 'high';
+    x.fillStyle = '#ece6da'; x.fillRect(0, 0, W, H); x.setTransform(S, 0, 0, S, X + w / 2, Y); ebY = []; let a = dar ? -145 : -136;
+    EB.forEach((e, i) => {
+      if (dar && i !== eb) return; const y = s.alt - e[1], im = K.imgs.get(slug[i].slug).img, n = slug[i].n, sw = im.naturalWidth / n;
+      x.save(); x.shadowColor = '#0b153066'; x.shadowBlur = 5 * S; x.shadowOffsetX = 2.4 * S; x.shadowOffsetY = 1.2 * S; x.fillStyle = '#888'; x.fillRect(a, y, e[0], e[1]); x.restore();
+      const o = e[0] / e[1], io = (sw - 2) / im.naturalHeight, cw = io > o ? im.naturalHeight * o : sw - 2, ch = io > o ? im.naturalHeight : (sw - 2) / o; x.drawImage(im, 1 + (sw - 2 - cw) / 2, (im.naturalHeight - ch) / 2, cw, ch, a, y, e[0], e[1]);
+      x.fillStyle = '#ffffff55'; x.fillRect(a, y, e[0], .5); x.fillRect(a, y, .5, e[1]); x.fillStyle = '#05102a44'; x.fillRect(a + e[0] - .5, y, .5, e[1]);
+      ebY.push({ i, x: (X + w / 2 + a * S) / d, y: (Y + y * S) / d, w: e[0] * S / d, h: e[1] * S / d }); a += e[0] + 18.5;
+    });
+    x.setTransform(1, 0, 0, 1, 0, 0); if (k.hazir) { x.globalCompositeOperation = 'multiply'; x.drawImage(k.isik, X, Y, w, h); x.globalCompositeOperation = 'source-over'; x.drawImage(k.on, X, Y, w, h); }
+    const q = ebY.find(q => q.i === eb); x.setTransform(d, 0, 0, d, 0, 0); x.strokeStyle = '#e2492c'; x.lineWidth = 3; x.strokeRect(q.x - 3, q.y - 3, q.w + 6, q.h + 6);
+    const etiket = (t, cx, cy) => { x.font = '700 16px Gabarito, sans-serif'; const g = x.measureText(t).width + 22; cx = Math.max(g / 2 + 6, Math.min(b.width - g / 2 - 6, cx)); x.fillStyle = '#e2492c'; x.beginPath(); x.roundRect(cx - g / 2, cy - 15, g, 30, 8); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, cx, cy + 1); }; etiket(`${fmt(EB[eb][0])} × ${fmt(EB[eb][1])} cm`, q.x + q.w / 2, q.y - 27);
+    x.font = '600 14px Figtree, sans-serif'; x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText('210 cm', (X + w / 2 - 262 * S) / d, (Y + 38 * S) / d);
   }
-  $('ebs').innerHTML = EB.map((e, i) => `<button type="button" data-e="${i}">${fmt(e[0])} × ${fmt(e[1])}</button>`).join(''); on('ebs', b => { eb = +b.dataset.e; scale(); }); $('olcek').addEventListener('click', e => { const g = e.target.closest('[data-e]'); if (g) { eb = +g.dataset.e; scale(); } });
+  $('ebs').innerHTML = EB.map((e, i) => `<button type="button" data-e="${i}">${fmt(e[0])} × ${fmt(e[1])}</button>`).join(''); on('ebs', b => { eb = +b.dataset.e; scale(); });
+  $('olcek').addEventListener('click', e => { const b = e.currentTarget.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, q = ebY.find(q => x > q.x - 8 && x < q.x + q.w + 8 && y > q.y - 12 && y < q.y + q.h + 12); if (q) { eb = q.i; scale(); } });
 
-  /* ---- Uygulamalar, rehber ---- */
+  /* ---- Hazır fikirler ---- */
   const find = n => P.find(p => p.ad === n), PR = [
-    { ad: 'Renkli bar önü', alt: 'Kırmızı, sarı, bej ve lacivert karolarla döşenmiş kafe tezgâhı', img: 'bar.jpg', w: 1760, h: 760, acik: 'Vitra Retromix, 10 × 10 cm, dört renk karışık', oda: 'bar', p: 'Retromix Lava Kırmızı', pat: 'duz', mix: ['Retromix Amber Sarı', 'Retromix Kil Bej', 'Retromix Safir Mavi'] },
-    { ad: 'Dikey yeşil banyo', alt: 'Açık yeşil dikey karolu banyoda küvet ve ahşap tabure', img: 'banyo.jpg', w: 1200, h: 900, acik: 'Verona Açık Yeşil, 10 × 30 cm', oda: 'banyo', p: 'Verona Açık Yeşil', pat: 'dik' },
-    { ad: 'Balıksırtı tezgâh arası', alt: 'Sarı balıksırtı karolu, mavi dolaplı mutfak', img: 'mutfak.jpg', w: 1200, h: 900, acik: 'Verona Sarı, 10 × 30 cm', oda: 'mutfak', p: 'Verona Sarı', pat: 'balik' },
-    { ad: 'Hamam çinili lavabo', alt: 'Lale desenli çini duvar önünde mermer kurna', img: 'hamam.jpg', w: 1200, h: 900, acik: 'Hamam Çini ve Nube', oda: 'banyo', p: 'Hamam Çini', pat: 'dik' },
-    { ad: 'Yeşil mermer duş', alt: 'Yeşil mermer görünümlü plakalarla kaplı duş ve cam bölme', img: 'dus.jpg', w: 1200, h: 900, acik: 'Decovita Antik Green, 60 × 120 cm', oda: 'banyo', p: 'Antik Green', pat: 'dik' }];
-  $('proj').innerHTML = PR.map((a, i) => `<figure><img src="${a.img}" width="${a.w}" height="${a.h}" alt="${a.alt}" loading="lazy" decoding="async"><figcaption><div><b>${a.ad}</b>${a.acik}</div><button class="b s" type="button" data-g="${i}">${ic('paint-roller')}Duvarda dene</button></figcaption></figure>`).join('');
-  $('proj').addEventListener('click', e => {
-    const b = e.target.closest('[data-g]'); if (!b) return; const a = PR[b.dataset.g]; st.oda = a.oda; pick(find(a.p).id); st.pat = a.pat; sync(); paint();
-    if (a.mix) { o.list.forEach((_, i) => { const v = Math.random() * 4 | 0; if (v) ov.set(i, find(a.mix[v - 1]).id); }); sync(); paint(); }
-    $('ust').scrollIntoView();
-  });
+    { ad: 'Renkli bar önü', img: 'bar.jpg', oda: 'bar', p: 'Retromix Lava Kırmızı', pat: 'duz', mix: ['Retromix Amber Sarı', 'Retromix Kil Bej', 'Retromix Safir Mavi'] },
+    { ad: 'Dikey yeşil banyo', img: 'banyo.jpg', oda: 'banyo', p: 'Verona Açık Yeşil', pat: 'dik' },
+    { ad: 'Balıksırtı tezgâh arası', img: 'mutfak.jpg', oda: 'mutfak', p: 'Verona Sarı', pat: 'balik' },
+    { ad: 'Hamam çinili lavabo', img: 'hamam.jpg', oda: 'banyo', p: 'Hamam Çini', pat: 'dik' },
+    { ad: 'Yeşil mermer banyo', img: 'dus.jpg', oda: 'banyo', p: 'Antik Green', pat: 'dik' }];
+  $('proj').innerHTML = PR.map((a, i) => `<button type="button" data-g="${i}"><img src="${a.img}" alt="" loading="lazy" decoding="async"><span>${a.ad}</span></button>`).join('');
+  async function uygula(a) {
+    st.oda = a.oda; st.p = find(a.p).id; st.pat = a.pat; ov = new Map(); sync(); await paint();
+    if (a.mix && o?.list) { o.list.forEach((_, i) => { const v = Math.random() * (a.mix.length + 1) | 0; if (v) ov.set(i, find(a.mix[v - 1]).id); }); sync(); paint(); }
+  }
+  const yukari = () => $('stu').scrollIntoView({ block: 'start' });
+  on('proj', b => { uygula(PR[b.dataset.g]); yukari(); }); $('barDene').addEventListener('click', () => { uygula({ oda: 'bar', p: 'Düz Yeşil', pat: 'dik' }); yukari(); });
+
+  /* ---- Gerçek uygulamalar ve fotoğraf gezgini ---- */
+  const seri = (k, n) => Array.from({ length: n }, (_, i) => `foto/${k}-${i + 1}.webp`);
+  const IS = [
+    { ad: 'Joya ve Hipnoz ile komple ev', acik: 'Koridor, mutfak, banyo ve teras', f: seri('joya-ev', 8) },
+    { ad: 'Joya duvar kaplaması', acik: '60 × 120 cm', f: seri('joya-duvar', 2) },
+    { ad: 'Pulpis Nero mutfak ve hol', acik: '60 × 120 cm', f: seri('pulpis', 5) },
+    { ad: 'Desenli karo pano', acik: 'Bordürlü çini desen', f: seri('desen', 1) },
+    { ad: 'Çift lavabolu banyo', acik: 'Mozaik ve taş görünümlü karo', f: seri('lavabo', 2) },
+    { ad: 'Kafe zemini', acik: 'Ahşap görünümlü karo', f: seri('kafe', 1) },
+    { ad: 'Pastane zemini', acik: 'Desenli karo halı', f: seri('pastane', 1) }], BR = { ad: 'Bar önü seramikleri', acik: 'Tezgâh ve bar kaplaması', f: seri('bar', 5) };
+  $('isler').innerHTML = IS.map((a, i) => `<button type="button" data-i="${i}"><img src="${a.f[0]}" alt="" loading="lazy" decoding="async">${a.f.length > 1 ? `<em>${ic('foto')}${a.f.length}</em>` : ''}<span><b>${a.ad}</b>${a.acik}</span></button>`).join('');
+  $('barg').innerHTML = BR.f.map((f, i) => `<button type="button" data-i="${i}" aria-label="Bar önü fotoğrafı ${i + 1}"><img src="${f}" alt="" loading="lazy" decoding="async"></button>`).join('');
+  let gz = IS[0], gn = 0; const goster = n => { gn = (n + gz.f.length) % gz.f.length; $('gi').src = gz.f[gn]; $('gi').alt = `${gz.ad}, ${gn + 1}. fotoğraf`; $('gp').textContent = `${gz.acik}${gz.f.length > 1 ? ` (${gn + 1}/${gz.f.length})` : ''}`; press($('gk'), b => +b.dataset.i === gn); $('gk').children[gn]?.scrollIntoView({ block: 'nearest', inline: 'center' }); };
+  const gez = (a, n = 0) => { gz = a; $('gn').textContent = a.ad; const tek = a.f.length < 2; $('gk').hidden = tek; document.querySelectorAll('#gal .ok').forEach(b => b.hidden = tek); $('gk').innerHTML = a.f.map((f, i) => `<button type="button" data-i="${i}" aria-label="${i + 1}. fotoğraf"><img src="${f}" alt=""></button>`).join(''); $('gal').showModal(); goster(n); };
+  on('isler', b => gez(IS[b.dataset.i])); on('barg', b => gez(BR, +b.dataset.i)); on('gk', b => goster(+b.dataset.i));
+  $('gal').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) goster(gn + +b.dataset.n); }); $('gal').addEventListener('keydown', e => { const y = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (y) goster(gn + y); });
+  let dx = 0; $('gi').addEventListener('touchstart', e => dx = e.touches[0].clientX, { passive: true }); $('gi').addEventListener('touchend', e => { const f = e.changedTouches[0].clientX - dx; if (Math.abs(f) > 45) goster(gn - Math.sign(f)); }, { passive: true });
+
+  /* ---- Mainzu ve kataloglar ---- */
+  const MZ = [['fuocco', 'Bellagio Fuocco'], ['escama', 'Escama Blu ve Bellagio Blu'], ['armoni', 'Armoni Green'], ['samui', 'Samui Green Stone'], ['anticato', 'Anticato Color'], ['bellagio', 'Bellagio Aquamarine'], ['portofino', 'Portofino ve Carino Bleu'], ['argile', 'Argile Rose'], ['bayonne', 'Bayonne Green'], ['infantas', 'Infantas Cocina'], ['alboran', 'Alboran Aqua'], ['tropic', 'Tropic White'], ['arrebato', 'Arrebato Emerald ve Tahiti'], ['bissel', 'Bissel Negro'], ['compass', 'Bali Compass Sand'], ['elios', 'Elios ve Armoni White'], ['alhaurin', 'Alhaurin Green'], ['bali', 'Bali Stones White']];
+  $('serit').innerHTML = MZ.map(([k, ad]) => `<figure><img src="foto/mainzu-${k}.webp" alt="${ad} karolu mekân" loading="lazy" decoding="async"><figcaption><b>${ad}</b><a class="b s" href="${wa(`Merhaba, Mainzu ${ad} serisi için fiyat ve stok bilgisi alabilir miyim?`)}">${ic('whatsapp-logo')}Fiyat sor</a></figcaption></figure>`).join('');
+  document.querySelector('.oklar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) $('serit').scrollBy({ left: b.dataset.k * ($('serit').firstElementChild.offsetWidth + 16), behavior: calm.matches ? 'auto' : 'smooth' }); });
+  const KT = [['ege', 'Ege Seramik genel katalog', 'https://www.csmseramik.com/wp-content/uploads/2025/11/53009738b1.pdf', 34], ['newarc', 'NewArc armatür, fiyatlı katalog 2025', 'http://www.newarc.com.tr/wp-content/uploads/2025/11/2025-Fiyatli-Katalog-Web-2.pdf', 21], ['shower', 'Shower katalog', 'https://shower.com.tr/wp-content/uploads/2025/11/Shower_06112025_WebMobile.pdf', 0], ['tile', 'Mainzu seramik 2026', 'https://www.mainzu.com/src/pdf/en/Catalogo-Creative-Ceramics-Mainzu-2026.pdf', 17], ['porselen', 'Mainzu porselen 2026', 'https://www.mainzu.com/src/pdf/en/Catalogo-Porcelain-Book-Optym-Mainzu-2026.pdf', 25]];
+  $('kt').innerHTML = KT.map(([k, ad, u, mb]) => `<a href="${u}" target="_blank" rel="noopener"><span class="kitap"><img src="foto/kat-${k}.webp" alt="" loading="lazy" decoding="async"></span><b>${ad}</b><small>${ic('file-pdf')}PDF${mb ? `, ${mb} MB` : ''}</small></a>`).join('');
+
+  /* ---- Rehber ---- */
   const TIP = [['En az beş mağaza gezin', 'Modeli beğenmek zaman alır. Karoyu elinize alın, gün ışığında bakın.'], ['Mağazanın Google yorumlarını okuyun', 'Yorumları kötü olan yerden uzak durun.'], ['Ustanın ısrarla götürdüğü mağazaya dikkat edin', 'Bazı ustalar komisyon alır. Dürüst çalışanlar da çoktur, siz yine de fiyat karşılaştırın.'], ['Toplam fiyatı sorun', 'Sadece seramik fiyatına takılmayın. Yapıştırıcı, derz ve diğer sarf malzemeleriyle çıkan tutar önemlidir.'], ['Kaliteyi hem alırken hem teslimatta kontrol edin', 'Kutunun üzerinde birinci kalite, end veya defolu yazar.']];
   $('tips').innerHTML = TIP.map((t, i) => `<li><input type="checkbox" id="tip${i}"><label for="tip${i}">${t[0]}</label><p>${t[1]}</p></li>`).join('');
   const drawKal = () => document.querySelectorAll('.kal canvas').forEach(c => later(async () => { const k = +c.dataset.k, p = find('Metro Yeşil'); const ton = [p, { ...p, id: 900, ton: 'rgba(0,25,45,.38)' }, { ...p, id: 901, ton: 'rgba(255,255,255,.34)' }]; await swatch(c, p, 90, 'kaydir', '#f2f2ee', i => k === 2 ? ton[[0, 1, 0, 2, 0, 0, 1, 2][i * 5 % 8]] : p); const x = c.getContext('2d'), S = c.width / 90, H = c.height / S; if (k === 3) { x.strokeStyle = '#1d3f44'; x.lineWidth = .35; x.beginPath(); [[20, 12], [23, 14], [24, 17], [28, 18]].forEach(a => x.lineTo(...a)); x.stroke(); x.fillStyle = '#e8dccb'; x.beginPath(); [[58, 23.2], [63, 23.2], [61, 25.4], [58, 26]].forEach(a => x.lineTo(...a)); x.fill(); x.fillStyle = '#d9eceb'; for (const a of [[40, 5], [42, 6.4], [72, 20]]) { x.beginPath(); x.arc(a[0], a[1], .55, 0, 7); x.fill(); } } }));
@@ -132,13 +196,17 @@
     if (e.target.closest('#menu')) { const v = $('nav').classList.toggle('on'); $('menu').setAttribute('aria-expanded', v); } else if (e.target.closest('nav a')) { $('nav').classList.remove('on'); $('menu').setAttribute('aria-expanded', false); }
   });
   $('lst').addEventListener('close', show);
+  // Stüdyo ekrandayken fiyat düğmesi zaten görünür
+  new IntersectionObserver(e => $('fab').classList.toggle('gizli', e[0].isIntersecting), { threshold: .15 }).observe($('stu'));
+  // Diğer odalar boşta kalınca hazırlanır
+  addEventListener('load', () => setTimeout(() => Object.keys(ODA).forEach(sahne), 1500));
 
   /* ---- Başlat; yeni sürüm yüklenirse yazılanlar geri gelir ---- */
   const FL = ['en', 'boy', 'fire', 'ara', 'fe', 'fr', 'fg', 'fm', 'ad', 'is', 'msg'];
   function start(d) {
     if (d?.st && P[d.st.p]) { st = d.st; ov = new Map(d.st.over); FL.forEach(i => { if (d.f?.[i] != null) $(i).value = d.f[i]; }); }
-    save(); sync(); paint(); show(); drawKal(); scale(); $('sw').querySelectorAll('canvas').forEach((c, i) => later(() => swatch(c, P[i], 62)));
-    let w = innerWidth, T; const ro = new ResizeObserver(() => { clearTimeout(T); T = setTimeout(() => { if (!raf || o) paint(); if (w !== innerWidth) { w = innerWidth; scale(); drawKal(); show(); } }, 120); }); ro.observe(cv);
+    ac('karo'); save(); sync(); paint(); show(); setTimeout(() => ipucu('Duvardaki karolara dokunun, tek tek değiştirin', 5000), 1800); drawKal(); scale(); $('sw').querySelectorAll('canvas').forEach((c, i) => later(() => swatch(c, P[i], 62)));
+    let w = innerWidth, T; const ro = new ResizeObserver(() => { clearTimeout(T); T = setTimeout(() => { paint(); if (w !== innerWidth) { w = innerWidth; scale(); drawKal(); show(); } }, 120); }); ro.observe(cv);
   }
   const hot = window.claude?.hot; hot?.snapshot?.(() => ({ st: { ...st, over: [...ov] }, f: Object.fromEntries(FL.map(i => [i, $(i).value])) }));
   hot?.ready ? hot.ready(start) : start(hot?.data);
