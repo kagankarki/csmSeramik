@@ -213,7 +213,7 @@ if (e.target.closest('.tabbar a, .logo, nav a')) ac(null);
   const FL = ['en', 'boy', 'fire', 'ara', 'fe', 'fr', 'fg', 'fm', 'ad', 'is', 'msg'];
   function start(d) {
     if (d?.st && P[d.st.p]) { st = d.st; ov = new Map(d.st.over); FL.forEach(i => { if (d.f?.[i] != null) $(i).value = d.f[i]; }); }
-    ac(null); save(); sync(); paint(); show(); bak($('sw')); bak($('sw2')); setTimeout(() => ipucu('Karolara dokunun, tek tek değiştirin', 4500), 1500); scale();
+    ac(null); save(); sync(); paint(); show(); bak($('sw')); bak($('sw2')); setTimeout(() => ipucu('Karolara dokunun, tek tek değiştirin', 4500), window.DEMO ? 5000 : 1500); scale();
     let w = innerWidth, T; const ro = new ResizeObserver(() => { clearTimeout(T); T = setTimeout(() => { paint(); if (w !== innerWidth) { w = innerWidth; scale(); show(); } }, 120); }); ro.observe(cv);
   }
   const hot = window.claude?.hot; hot?.snapshot?.(() => ({ st: { ...st, over: [...ov] }, f: Object.fromEntries(FL.map(i => [i, $(i).value])) }));
