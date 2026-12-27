@@ -194,11 +194,6 @@
   const KT = [['ege', 'Ege Seramik genel katalog', 'https://www.csmseramik.com/wp-content/uploads/2025/11/53009738b1.pdf', 34], ['newarc', 'NewArc armatür, fiyatlı katalog 2025', 'http://www.newarc.com.tr/wp-content/uploads/2025/11/2025-Fiyatli-Katalog-Web-2.pdf', 21], ['shower', 'Shower katalog', 'https://shower.com.tr/wp-content/uploads/2025/11/Shower_06112025_WebMobile.pdf', 0], ['tile', 'Mainzu seramik 2026', 'https://www.mainzu.com/src/pdf/en/Catalogo-Creative-Ceramics-Mainzu-2026.pdf', 17], ['porselen', 'Mainzu porselen 2026', 'https://www.mainzu.com/src/pdf/en/Catalogo-Porcelain-Book-Optym-Mainzu-2026.pdf', 25]];
   $('kt').innerHTML = KT.map(([k, ad, u, mb]) => `<a href="${u}" target="_blank" rel="noopener"><span class="kp"><img src="foto/kat-${k}.webp" alt="" loading="lazy" decoding="async"></span><b>${ad}</b><small>${ic('file-pdf')}PDF${mb ? `, ${mb} MB` : ''}</small></a>`).join('');
 
-  /* ---- Rehber ---- */
-  const TIP = [['En az beş mağaza gezin', 'Modeli beğenmek zaman alır. Karoyu elinize alın, gün ışığında bakın.'], ['Mağazanın Google yorumlarını okuyun', 'Yorumları kötü olan yerden uzak durun.'], ['Ustanın ısrarla götürdüğü mağazaya dikkat edin', 'Bazı ustalar komisyon alır. Dürüst çalışanlar da çoktur, siz yine de fiyat karşılaştırın.'], ['Toplam fiyatı sorun', 'Sadece seramik fiyatına takılmayın. Yapıştırıcı, derz ve diğer sarf malzemeleriyle çıkan tutar önemlidir.'], ['Kaliteyi hem alırken hem teslimatta kontrol edin', 'Kutunun üzerinde birinci kalite, end veya defolu yazar.']];
-  $('tips').innerHTML = TIP.map((t, i) => `<li><input type="checkbox" id="tip${i}"><label for="tip${i}">${t[0]}</label><p>${t[1]}</p></li>`).join('');
-  const drawKal = () => document.querySelectorAll('.kal canvas').forEach(c => later(async () => { const k = +c.dataset.k, p = find('Metro Yeşil'); const ton = [p, { ...p, id: 900, ton: 'rgba(0,25,45,.38)' }, { ...p, id: 901, ton: 'rgba(255,255,255,.34)' }]; await swatch(c, p, 90, 'kaydir', '#f2f2ee', i => k === 2 ? ton[[0, 1, 0, 2, 0, 0, 1, 2][i * 5 % 8]] : p); const x = c.getContext('2d'), S = c.width / 90, H = c.height / S; if (k === 3) { x.strokeStyle = '#1d3f44'; x.lineWidth = .35; x.beginPath(); [[20, 12], [23, 14], [24, 17], [28, 18]].forEach(a => x.lineTo(...a)); x.stroke(); x.fillStyle = '#e8dccb'; x.beginPath(); [[58, 23.2], [63, 23.2], [61, 25.4], [58, 26]].forEach(a => x.lineTo(...a)); x.fill(); x.fillStyle = '#d9eceb'; for (const a of [[40, 5], [42, 6.4], [72, 20]]) { x.beginPath(); x.arc(a[0], a[1], .55, 0, 7); x.fill(); } } }));
-
   /* ---- Form, pencereler, menü ---- */
   $('form').addEventListener('submit', e => { e.preventDefault(); const er = !$('msg').value.trim() ? ['msg', 'Mesajınızı yazın.'] : !$('kv').checked ? ['kv', 'Devam etmek için aydınlatma metnini okuduğunuzu işaretleyin.'] : 0; $('err').textContent = er ? er[1] : ''; $('out').hidden = !!er; if (er) return $(er[0]).focus(); const t = `Merhaba${$('ad').value.trim() ? ', ben ' + $('ad').value.trim() : ''}.\nİş: ${$('is').value}\n${$('msg').value.trim()}`; $('outt').textContent = t; $('outa').href = wa(t); });
   document.addEventListener('click', async e => {
@@ -208,8 +203,8 @@ if (e.target.closest('.tabbar a, .logo, nav a')) ac(null);
   });
   $('lst').addEventListener('close', show);
   // Bulunulan bölüm menülerde işaretlenir
-  const bolum = ['ust', 'urunler', 'uygulama', 'mainzu', 'katalog', 'rehber', 'hakkimizda', 'iletisim'].map(i => i === 'ust' ? $('stu') : $(i)); let bekle = 0;
-  const isaretle = () => { bekle = 0; const y = innerHeight * .4, b = bolum.filter(b => b.getBoundingClientRect().top < y).pop() || bolum[0], id = b.id === 'stu' ? 'ust' : b.id, alt = { mainzu: 'uygulama', rehber: '-', hakkimizda: '-' }; document.querySelectorAll('nav.ana a').forEach(a => a.classList.toggle('on', a.hash === '#' + id)); document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('on', a.hash === '#' + (alt[id] || id))); if (sekme && innerWidth <= 900 && $('stu').getBoundingClientRect().bottom < innerHeight * .35) ac(null); };
+  const bolum = ['ust', 'urunler', 'uygulama', 'mainzu', 'katalog', 'neden', 'hakkimizda', 'iletisim'].map(i => i === 'ust' ? $('stu') : $(i)); let bekle = 0;
+  const isaretle = () => { bekle = 0; const y = innerHeight * .4, b = bolum.filter(b => b.getBoundingClientRect().top < y).pop() || bolum[0], id = b.id === 'stu' ? 'ust' : b.id, alt = { mainzu: 'uygulama', neden: '-', hakkimizda: '-' }; document.querySelectorAll('nav.ana a').forEach(a => a.classList.toggle('on', a.hash === '#' + id)); document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('on', a.hash === '#' + (alt[id] || id))); if (sekme && innerWidth <= 900 && $('stu').getBoundingClientRect().bottom < innerHeight * .35) ac(null); };
   addEventListener('scroll', () => { bekle ||= requestAnimationFrame(isaretle); }, { passive: true });
   // Diğer odalar boşta kalınca hazırlanır
   addEventListener('load', () => setTimeout(() => Object.keys(ODA).forEach(sahne), 1500));
@@ -218,8 +213,8 @@ if (e.target.closest('.tabbar a, .logo, nav a')) ac(null);
   const FL = ['en', 'boy', 'fire', 'ara', 'fe', 'fr', 'fg', 'fm', 'ad', 'is', 'msg'];
   function start(d) {
     if (d?.st && P[d.st.p]) { st = d.st; ov = new Map(d.st.over); FL.forEach(i => { if (d.f?.[i] != null) $(i).value = d.f[i]; }); }
-    ac(null); save(); sync(); paint(); show(); bak($('sw')); bak($('sw2')); setTimeout(() => ipucu('Karolara dokunun, tek tek değiştirin', 4500), 1500); drawKal(); scale();
-    let w = innerWidth, T; const ro = new ResizeObserver(() => { clearTimeout(T); T = setTimeout(() => { paint(); if (w !== innerWidth) { w = innerWidth; scale(); drawKal(); show(); } }, 120); }); ro.observe(cv);
+    ac(null); save(); sync(); paint(); show(); bak($('sw')); bak($('sw2')); setTimeout(() => ipucu('Karolara dokunun, tek tek değiştirin', 4500), 1500); scale();
+    let w = innerWidth, T; const ro = new ResizeObserver(() => { clearTimeout(T); T = setTimeout(() => { paint(); if (w !== innerWidth) { w = innerWidth; scale(); show(); } }, 120); }); ro.observe(cv);
   }
   const hot = window.claude?.hot; hot?.snapshot?.(() => ({ st: { ...st, over: [...ov] }, f: Object.fromEntries(FL.map(i => [i, $(i).value])) }));
   hot?.ready ? hot.ready(start) : start(hot?.data);
