@@ -2,6 +2,8 @@
   const { P, PAT, SC, ebat, fmt, can, defPat, draw, swatch, load, sahne } = K, $ = i => document.getElementById(i), TEL = '905373970768';
   const wa = t => `https://wa.me/${TEL}?text=${encodeURIComponent(t)}`;
   const ic = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`, ODA = { banyo: 'bathtub', mutfak: 'cooking-pot', bar: 'coffee' };
+  // Aynı oda iki yerden denenir: duvar ve zemin ayrı Blender sahneleridir
+  const YER = { duvar: 'Duvar', zemin: 'Zemin' }, zem = () => st.yer === 'zemin', sah = () => st.oda + (zem() ? '-zemin' : '');
   // Döşeme şekillerinin küçük krokileri
   const kro = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.8"><path d="${d}"/></svg>`;
   const KRO = { duz: 'M2 3h20v18H2zM2 9h20M2 15h20M12 3v18', kaydir: 'M2 3h20v18H2zM2 9h20M2 15h20M12 3v6M7 9v6M17 9v6M12 15v6', dik: 'M3 2h18v20H3zM9 2v20M15 2v20M3 12h18', dikkay: 'M3 2h18v20H3zM9 2v20M15 2v20M3 12h6M9 7h6M9 17h6M15 12h6', balik: 'M2 9l10-7 10 7M2 16l10-7 10 7M2 23l10-7 10 7M12 2v21' };
@@ -10,17 +12,17 @@
   const tr = (n, d = 1) => n.toLocaleString('tr-TR', { maximumFractionDigits: d });
   const low = s => s.toLocaleLowerCase('tr');
   const DERZ = { Beyaz: '#eeeeea', Gri: '#a9adb0', Antrasit: '#3c4045', Bej: '#d8c7a8', Kobalt: '#1f49b0' };
-  let st = { p: 0, oda: 'banyo', pat: 'dik', derz: 'Beyaz', over: [], fir: 1 }, list = [];
+  let st = { p: 0, oda: 'banyo', yer: 'duvar', pat: 'dik', derz: 'Beyaz', over: [], fir: 1 }, list = [];
   try { list = (JSON.parse(localStorage.getItem('csm-liste-2')) || []).filter(q => P[q.id]); } catch { }
 
   /* ---- Stüdyo ---- */
   const cv = $('cv'); let o = null, raf = 0, ov = new Map(), sekme = null, renk = '';
-  const base = () => ({ oda: st.oda, p: P[st.p], pat: st.pat, derz: DERZ[st.derz], over: ov });
+  const base = () => ({ oda: sah(), p: P[st.p], pat: st.pat, derz: DERZ[st.derz], over: ov });
   let sira = 0;
   async function paint(anim, org) {
-    const no = ++sira, gerek = [st.p, ...new Set(ov.values())].map(i => P[i]), k = sahne(st.oda);
+    const no = ++sira, gerek = [st.p, ...new Set(ov.values())].map(i => P[i]), k = sahne(sah());
     await Promise.all([k.ok, ...gerek.map(load)]); if (no !== sira) return;
-    cancelAnimationFrame(raf); raf = 0; const once = o, ayni = once && once.oda === st.oda;
+    cancelAnimationFrame(raf); raf = 0; const once = o, ayni = once && once.oda === sah();
     // Oda değişirse eski görüntü yumuşakça silinir
     if (once && !ayni && !calm.matches) { const e = K.mk(cv.width, cv.height); e.getContext('2d').drawImage(cv, 0, 0); e.className = 'eski'; cv.after(e); e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 480, easing: 'ease' }).onfinish = () => e.remove(); }
     // Eski karolar altta kalır, yeniler üstüne yerleşir
@@ -34,14 +36,15 @@
   let fircaIcin = -1;
   function sync() {
     const p = P[st.p]; if (!can(p, st.pat)) st.pat = defPat(p);
-    $('now').innerHTML = `${p.ad}<span>${p.marka ? p.marka + ', ' : ''}${ebat(p)}</span>`; cv.setAttribute('aria-label', `${SC[st.oda].ad} sahnesinde ${p.ad} ${ebat(p)}, ${PAT[st.pat]} döşeme, ${st.derz} derz`);
+    $('now').innerHTML = `${p.ad}<span>${p.marka ? p.marka + ', ' : ''}${ebat(p)}</span>`; cv.setAttribute('aria-label', `${SC[sah()].ad} sahnesinde ${p.ad} ${ebat(p)}, ${PAT[st.pat]} döşeme, ${st.derz} derz`);
     $('v-karo').textContent = p.ad; $('v-dos').textContent = PAT[st.pat]; $('v-derz').textContent = st.derz;
-    for (const k of ['sw', 'sw2']) press($(k), b => +b.dataset.i === st.p); press($('oda'), b => b.dataset.k === st.oda); press($('pat'), b => b.dataset.k === st.pat); press($('derz'), b => b.dataset.k === st.derz); press($('fireb'), b => b.dataset.v === $('fire').value);
+    for (const k of ['sw', 'sw2']) press($(k), b => +b.dataset.i === st.p); press($('oda'), b => b.dataset.k === st.oda); press($('yer'), b => b.dataset.k === st.yer);
+    $('fiy').textContent = zem() ? 'Bu zeminin fiyatını sor' : 'Bu duvarın fiyatını sor'; $('enl').textContent = zem() ? 'Zemin eni (metre)' : 'Duvar eni (metre)'; $('boyl').textContent = zem() ? 'Zemin boyu (metre)' : 'Duvar yüksekliği (metre)'; press($('pat'), b => b.dataset.k === st.pat); press($('derz'), b => b.dataset.k === st.derz); press($('fireb'), b => b.dataset.v === $('fire').value);
     [...$('pat').children].forEach(b => b.disabled = !can(p, b.dataset.k));
     const es = esler(); if (!es.some(q => q.id === st.fir)) st.fir = es[0]?.id ?? -1; $('mix').disabled = $('unmix').disabled = !es.length;
     if (fircaIcin !== st.p) { fircaIcin = st.p; $('firca').innerHTML = es.map(q => `<button type="button" data-i="${q.id}">${kucuk(q)}${q.ad}</button>`).join(''); if (sekme === 'mix') fircaCiz(); }
     press($('firca'), b => +b.dataset.i === st.fir);
-    $('mixh').textContent = es.length ? 'İkinci karoyu seçin, sonra duvarda istediğiniz yere dokunun.' : 'Bu ebatta başka karo yok. 10 × 10 veya 10 × 30 gibi bir ebat seçin.'; sum();
+    $('mixh').textContent = es.length ? `İkinci karoyu seçin, sonra ${zem() ? 'zeminde' : 'duvarda'} istediğiniz yere dokunun.` : 'Bu ebatta başka karo yok. 10 × 10 veya 10 × 30 gibi bir ebat seçin.'; sum();
   }
   // Küçük resimler ancak görünmeye yaklaşınca çizilir
   const goz = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { goz.unobserve(e.target); const c = e.target; later(() => c.isConnected && swatch(c, P[c.dataset.c], +c.dataset.cm || 120)); } }), { rootMargin: '250px' });
@@ -51,26 +54,30 @@
     sekme = k; $('panel').hidden = !k; $('ayar').querySelectorAll('button').forEach(b => b.setAttribute('aria-expanded', b.dataset.p === k)); if (!k) return;
     $('pt').textContent = PB[k]; Object.keys(PB).forEach(q => $('t-' + q).hidden = q !== k); if (k === 'mix') fircaCiz();
     if (innerWidth <= 900) scrollTo({ top: $('oda').getBoundingClientRect().top + scrollY - document.querySelector('header').offsetHeight - 8 });
-    if (k === 'mix' && st.fir >= 0) ipucu('Duvardaki karolara dokunun');
+    if (k === 'mix' && st.fir >= 0) ipucu(zem() ? 'Zemindeki karolara dokunun' : 'Duvardaki karolara dokunun');
   }
   let ipT; function ipucu(t, ms = 4200) { $('ipucu').textContent = t; $('ipucu').classList.remove('yok'); clearTimeout(ipT); ipT = setTimeout(() => $('ipucu').classList.add('yok'), ms); }
   function calc() { const p = P[st.p], m = num($('en').value) * num($('boy').value), f = 1 + $('fire').value / 100; return { m, al: Math.ceil(m * f * 10) / 10, n: Math.ceil(m * f * 1e4 / (p.w * p.h * (p.hex ? .75 : 1))) }; }
-  function wallText() { const p = P[st.p], c = calc(), mixed = [...new Set(ov.values())].map(i => P[i].ad); return `Merhaba, şu seramik için fiyat ve stok bilgisi alabilir miyim?\n${p.ad}${p.marka ? ' (' + p.marka + ')' : ''}, ${ebat(p)}${mixed.length ? '\nKarışım: ' + mixed.join(', ') : ''}\nDöşeme: ${PAT[st.pat]}, derz: ${st.derz}${c.m ? `\nYaklaşık ${tr(c.al)} m² (fire dâhil)` : ''}`; }
+  function wallText() { const p = P[st.p], c = calc(), mixed = [...new Set(ov.values())].map(i => P[i].ad); return `Merhaba, şu seramik için fiyat ve stok bilgisi alabilir miyim?\n${p.ad}${p.marka ? ' (' + p.marka + ')' : ''}, ${ebat(p)}${mixed.length ? '\nKarışım: ' + mixed.join(', ') : ''}\nKullanım yeri: ${SC[st.oda].ad === 'Bar önü' && zem() ? 'Kafe' : SC[st.oda].ad}${zem() ? ' zemini. Bu karo zemine uygun mu?' : st.oda === 'bar' ? '' : ' duvarı'}\nDöşeme: ${PAT[st.pat]}, derz: ${st.derz}${c.m ? `\nYaklaşık ${tr(c.al)} m² (fire dâhil)` : ''}`; }
   function sum() {
-    const c = calc(), p = P[st.p]; $('sum').textContent = c.m ? `${tr(c.al)} m²${p.bilinmez ? '' : `, yaklaşık ${tr(c.n, 0)} karo`}` : 'Duvar ölçüsünü metre olarak yazın'; $('v-met').textContent = c.m ? `${tr(c.al)} m²` : 'Ölçü girin';
+    const c = calc(), p = P[st.p]; $('sum').textContent = c.m ? `${tr(c.al)} m²${p.bilinmez ? '' : `, yaklaşık ${tr(c.n, 0)} karo`}` : `${YER[st.yer]} ölçüsünü metre olarak yazın`; $('v-met').textContent = c.m ? `${tr(c.al)} m²` : 'Ölçü girin';
     $('v-mix').textContent = [...new Set(ov.values())].map(i => P[i].ad).join(', ') || 'Tek karo'; $('heroWa').href = wa(wallText());
   }
-  function pick(i, org) { const same = P[i].w === P[st.p].w && P[i].h === P[st.p].h; st.p = i; if (!same) st.pat = defPat(P[i]); ov = new Map(); sync(); paint(true, org); }
+  function pick(i, org) { const same = P[i].w === P[st.p].w && P[i].h === P[st.p].h; st.p = i; if (!same) st.pat = defPat(P[i]); ov = new Map(); sync(); paint(true, org); uyar(); }
+  // Küçük sırlı karolar çoğunlukla duvar içindir; müşteri yanılmasın
+  const uyar = () => { const p = P[st.p]; if (zem() && (p.gor === 'Sırlı' || p.gor === 'Metro')) ipucu(UYARI); else if ($('ipucu').textContent === UYARI) $('ipucu').classList.add('yok'); }, UYARI = 'Zemine uygunluğunu mağazaya sorun';
+  function yerSec(k) { if (st.yer === k) return; st.yer = k; ov = new Map(); sync(); paint(); uyar(); }
 
   const RENK = { 'Beyaz': '#f4f2ec', 'Bej': '#dcc9a6', 'Gri': '#a4a8ab', 'Kahve': '#8a5f3f', 'Siyah': '#23262a', 'Mavi': '#2f5fb8', 'Yeşil': '#4c8a63', 'Sarı': '#e3ab2b', 'Kırmızı': '#b23a2c', 'Karışık': 'conic-gradient(#ff3c00,#e3ab2b,#4c8a63,#2f5fb8,#ff3c00)' };
   $('renk').innerHTML = Object.entries(RENK).filter(([k]) => P.some(p => p.renk === k)).map(([k, v]) => `<button type="button" data-k="${k}" aria-label="${k}" title="${k}" aria-pressed="false"><i style="background:${v}"></i></button>`).join('');
   $('sw').innerHTML = P.map(p => `<button type="button" data-i="${p.id}">${kucuk(p)}<span>${p.ad}</span></button>`).join(''); $('sw2').innerHTML = P.map(p => `<button type="button" data-i="${p.id}">${kucuk(p)}${p.ad}</button>`).join('');
   $('oda').innerHTML = Object.keys(ODA).map(k => `<button type="button" data-k="${k}" aria-label="${SC[k].ad}">${ic(ODA[k])}<span>${SC[k].ad}</span></button>`).join('');
+  $('yer').innerHTML = Object.entries(YER).map(([k, v]) => `<button type="button" data-k="${k}">${ic(k)}${v}</button>`).join('');
   $('pat').innerHTML = Object.entries(PAT).map(([k, v]) => `<button type="button" data-k="${k}">${kro(KRO[k])}${v}</button>`).join('');
   $('derz').innerHTML = Object.entries(DERZ).map(([k, v]) => `<button type="button" data-k="${k}"><i style="background:${v}"></i>${k}</button>`).join('');
   const on = (id, f) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) f(b); });
   on('renk', b => { renk = renk === b.dataset.k ? '' : b.dataset.k; press($('renk'), q => q.dataset.k === renk); for (const k of ['sw', 'sw2']) { [...$(k).children].forEach(q => q.hidden = !!renk && P[q.dataset.i].renk !== renk); $(k).scrollTo(0, 0); } });
-  on('sw', b => pick(+b.dataset.i)); on('sw2', b => { pick(+b.dataset.i); $('sw').querySelector(`[data-i="${b.dataset.i}"]`).scrollIntoView({ block: 'nearest', inline: 'center' }); }); on('oda', b => { st.oda = b.dataset.k; ov = new Map(); sync(); paint(); }); on('pat', b => { st.pat = b.dataset.k; ov = new Map(); sync(); paint(true); }); on('derz', b => { st.derz = b.dataset.k; sync(); paint(); });
+  on('sw', b => pick(+b.dataset.i)); on('sw2', b => { pick(+b.dataset.i); $('sw').querySelector(`[data-i="${b.dataset.i}"]`).scrollIntoView({ block: 'nearest', inline: 'center' }); }); on('yer', b => yerSec(b.dataset.k)); on('oda', b => { st.oda = b.dataset.k; ov = new Map(); sync(); paint(); }); on('pat', b => { st.pat = b.dataset.k; ov = new Map(); sync(); paint(true); }); on('derz', b => { st.derz = b.dataset.k; sync(); paint(); });
   on('firca', b => { st.fir = +b.dataset.i; sync(); if (!ov.size) $('mix').click(); }); on('fireb', b => { $('fire').value = b.dataset.v; sync(); });
   on('ayar', b => ac(sekme === b.dataset.p ? null : b.dataset.p)); $('pk').addEventListener('click', () => { const k = sekme; ac(null); $('ayar').querySelector(`[data-p=${k}]`).focus({ preventScroll: true }); });
   $('panel').addEventListener('keydown', e => { if (e.key === 'Escape') $('pk').click(); });
@@ -78,7 +85,7 @@
   $('unmix').addEventListener('click', () => { ov = new Map(); sync(); paint(true); });
   cv.addEventListener('click', e => {
     if (!o?.list) return; if (st.fir < 0) return ipucu('Bu ebatta karıştıracak başka karo yok');
-    const b = cv.getBoundingClientRect(), x = (e.clientX - b.left - o.X) / o.S, y = (e.clientY - b.top - o.Y) / o.S, p = P[st.p], Q = o.Q; if (y < Q.y || y > Q.y + Q.h) return;
+    const b = cv.getBoundingClientRect(), n = K.nokta(o, e.clientX - b.left, e.clientY - b.top), p = P[st.p], Q = o.Q; if (!n) return; const [x, y] = n; if (y < Q.y || y > Q.y + Q.h) return;
     const i = o.list.findIndex(q => { const c = Math.cos(-q.r), s = Math.sin(-q.r), X = x - q.x, Y = y - q.y; return Math.abs(X * c - Y * s) <= p.w / 2 + .2 && Math.abs(X * s + Y * c) <= p.h / 2 + .2; });
     if (i < 0) return; if (sekme !== 'mix') ac('mix'); ov.get(i) === st.fir ? ov.delete(i) : ov.set(i, st.fir); sum(); paint();
   });
@@ -86,7 +93,7 @@
   $('t-met').addEventListener('click', e => { const b = e.target.closest('[data-ad]'); if (!b) return; const i = $(b.dataset.ad); i.value = fmt(Math.max(.1, Math.round((num(i.value) + b.dataset.y * .1) * 10) / 10)); sum(); });
   // Öneri: renk uyumu bozulmasın diye karışım yalnız küçük sırlı karolarda yapılır
   $('sans').addEventListener('click', () => { const r = a => a[Math.random() * a.length | 0], l = P.filter(p => p.id !== st.p && p.gor !== 'Taş ve beton'); st.oda = r(Object.keys(ODA)); st.p = r(l).id; const p = P[st.p]; st.pat = r(Object.keys(PAT).filter(k => can(p, k))); st.derz = r(['Beyaz', 'Gri', 'Bej']); ov = new Map(); sync(); paint(true); ipucu(`${p.ad}, ${PAT[st.pat].toLocaleLowerCase('tr')} döşeme`); });
-  $('foto').addEventListener('click', () => { if (o) cv.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `csm-${st.oda}-${P[st.p].slug}.jpg`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); ipucu('Görsel indirildi'); }, 'image/jpeg', .92); });
+  $('foto').addEventListener('click', () => { if (o) cv.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `csm-${sah()}-${P[st.p].slug}.jpg`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); ipucu('Görsel indirildi'); }, 'image/jpeg', .92); });
   if (!document.fullscreenEnabled) $('tam').hidden = true; $('tam').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen());
 
   /* ---- Çizim kuyruğu: küçük resimler kareler arasına yayılır ---- */
@@ -107,20 +114,20 @@
     const t = low($('ara').value.trim()), [e, r, g, m] = ['fe', 'fr', 'fg', 'fm'].map(i => $(i).value);
     const f = P.filter(p => (!e || ebat(p) === e) && (!r || p.renk === r) && (!g || p.gor === g) && (!m || p.marka === m) && t.split(/\s+/).every(w => low(`${p.ad} ${p.marka} ${ebat(p)} ${p.w}x${p.h} ${p.renk} ${p.gor}`).includes(w)));
     $('cnt').textContent = `${f.length} ürün`; press($('gor'), b => b.dataset.k === g); $('sil').hidden = !(t || e || r || g || m); $('daha').hidden = f.length <= lim;
-    $('grid').innerHTML = f.length ? f.slice(0, lim).map(p => `<article class="it"><button class="pic" type="button" data-d="${p.id}" aria-label="${p.ad} ayrıntıları"><canvas data-c="${p.id}"></canvas></button><button class="art" type="button" data-a="${p.id}" aria-label="${p.ad}, teklif listesine ekle" aria-pressed="${list.some(q => q.id === p.id)}">${ic(list.some(q => q.id === p.id) ? 'check' : 'plus')}</button><h3>${p.ad}</h3><p>${ebat(p)}${p.marka ? ', ' + p.marka : ''}</p><button class="dn" type="button" data-t="${p.id}">Duvarda dene</button></article>`).join('') : '<p class="empty">Bu filtrelerle ürün yok. Bir filtreyi kaldırın veya aradığınızı WhatsApp\'tan yazın.</p>';
+    $('grid').innerHTML = f.length ? f.slice(0, lim).map(p => `<article class="it"><button class="pic" type="button" data-d="${p.id}" aria-label="${p.ad} ayrıntıları"><canvas data-c="${p.id}"></canvas></button><button class="art" type="button" data-a="${p.id}" aria-label="${p.ad}, teklif listesine ekle" aria-pressed="${list.some(q => q.id === p.id)}">${ic(list.some(q => q.id === p.id) ? 'check' : 'plus')}</button><h3>${p.ad}</h3><p>${ebat(p)}${p.marka ? ', ' + p.marka : ''}</p><div class="dns"><button class="dn" type="button" data-t="${p.id}" data-y="zemin" aria-label="${p.ad}, zeminde dene">${ic('zemin')}Zeminde</button><button class="dn" type="button" data-t="${p.id}" data-y="duvar" aria-label="${p.ad}, duvarda dene">${ic('duvar')}Duvarda</button></div></article>`).join('') : '<p class="empty">Bu filtrelerle ürün yok. Bir filtreyi kaldırın veya aradığınızı WhatsApp\'tan yazın.</p>';
     bak($('grid'));
   }
   for (const i of ['ara', 'fe', 'fr', 'fg', 'fm']) $(i).addEventListener('input', () => { lim = 12; show(); });
   $('sil').addEventListener('click', () => { for (const i of ['ara', 'fe', 'fr', 'fg', 'fm']) $(i).value = ''; lim = 12; show(); }); $('daha').addEventListener('click', () => { lim += 12; show(); });
-  const goWall = i => { pick(i); yukari(); };
-  $('grid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.t) goWall(+b.dataset.t); else if (b.dataset.a) { add(+b.dataset.a); isaret(b, true); } else if (b.dataset.d) detail(+b.dataset.d); });
+  const goWall = (i, y) => { st.yer = y; pick(i); yukari(); };
+  $('grid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.t) goWall(+b.dataset.t, b.dataset.y); else if (b.dataset.a) { add(+b.dataset.a); isaret(b, true); } else if (b.dataset.d) detail(+b.dataset.d); });
 
   /* ---- Ayrıntı ---- */
   let cur = 0; function detail(i) {
     cur = i; const p = P[i]; $('dn').textContent = p.ad; $('ds').innerHTML = [['Ebat', ebat(p)], ['Marka', p.marka || 'Mağazada sorun'], ['Görünüm', p.gor], ['Renk', p.renk], ...(p.bilinmez ? [] : [['1 m² için', `${tr(1e4 / (p.w * p.h * (p.hex ? .75 : 1)))} karo`]])].map(a => `<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join('');
     $('dWa').href = wa(`Merhaba, ${p.ad}${p.marka ? ' (' + p.marka + ')' : ''}, ${ebat(p)} için fiyat ve stok bilgisi alabilir miyim?`); $('dAdd').innerHTML = ic('plus') + 'Listeme ekle'; $('dlg').showModal(); swatch($('dc'), p, 240);
   }
-  $('dTry').addEventListener('click', () => { $('dlg').close(); goWall(cur); }); $('dAdd').addEventListener('click', () => { add(cur); $('dAdd').innerHTML = OK; });
+  for (const [k, y] of [['dZem', 'zemin'], ['dTry', 'duvar']]) $(k).addEventListener('click', () => { $('dlg').close(); goWall(cur, y); }); $('dAdd').addEventListener('click', () => { add(cur); $('dAdd').innerHTML = OK; });
 
   /* ---- Teklif listesi ---- */
   const save = () => { $('say').textContent = list.length; try { localStorage.setItem('csm-liste-2', JSON.stringify(list)); } catch { } };
@@ -163,7 +170,7 @@
     { ad: 'Yeşil mermer banyo', img: 'dus.jpg', oda: 'banyo', p: 'Antik Green', pat: 'dik' }];
   $('proj').innerHTML = PR.map((a, i) => `<button type="button" data-g="${i}"><img src="${a.img}" alt="" loading="lazy" decoding="async"><span>${a.ad}</span></button>`).join('');
   async function uygula(a) {
-    st.oda = a.oda; st.p = find(a.p).id; st.pat = a.pat; ov = new Map(); sync(); await paint();
+    st.oda = a.oda; st.yer = 'duvar'; st.p = find(a.p).id; st.pat = a.pat; ov = new Map(); sync(); await paint();
     if (a.mix && o?.list) { o.list.forEach((_, i) => { const v = Math.random() * (a.mix.length + 1) | 0; if (v) ov.set(i, find(a.mix[v - 1]).id); }); sync(); paint(); }
   }
   const yukari = () => $('stu').scrollIntoView({ block: 'start' });
@@ -207,12 +214,12 @@ if (e.target.closest('.tabbar a, .logo, nav a')) ac(null);
   const isaretle = () => { bekle = 0; const y = innerHeight * .4, b = bolum.filter(b => b.getBoundingClientRect().top < y).pop() || bolum[0], id = b.id === 'stu' ? 'ust' : b.id, alt = { mainzu: 'uygulama', neden: '-', hakkimizda: '-' }; document.querySelectorAll('nav.ana a').forEach(a => a.classList.toggle('on', a.hash === '#' + id)); document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('on', a.hash === '#' + (alt[id] || id))); if (sekme && innerWidth <= 900 && $('stu').getBoundingClientRect().bottom < innerHeight * .35) ac(null); };
   addEventListener('scroll', () => { bekle ||= requestAnimationFrame(isaretle); }, { passive: true });
   // Diğer odalar boşta kalınca hazırlanır
-  addEventListener('load', () => setTimeout(() => Object.keys(ODA).forEach(sahne), 1500));
+  addEventListener('load', () => setTimeout(() => [...Object.keys(ODA), 'banyo-zemin'].forEach(sahne), 1500));
 
   /* ---- Başlat; yeni sürüm yüklenirse yazılanlar geri gelir ---- */
   const FL = ['en', 'boy', 'fire', 'ara', 'fe', 'fr', 'fg', 'fm', 'ad', 'is', 'msg'];
   function start(d) {
-    if (d?.st && P[d.st.p]) { st = d.st; ov = new Map(d.st.over); FL.forEach(i => { if (d.f?.[i] != null) $(i).value = d.f[i]; }); }
+    if (d?.st && P[d.st.p]) { st = { yer: 'duvar', ...d.st }; ov = new Map(d.st.over); FL.forEach(i => { if (d.f?.[i] != null) $(i).value = d.f[i]; }); }
     ac(null); save(); sync(); paint(); show(); bak($('sw')); bak($('sw2')); setTimeout(() => ipucu('Karolara dokunun, tek tek değiştirin', 4500), window.DEMO ? 5000 : 1500); scale();
     let w = innerWidth, T; const ro = new ResizeObserver(() => { clearTimeout(T); T = setTimeout(() => { paint(); if (w !== innerWidth) { w = innerWidth; scale(); show(); } }, 120); }); ro.observe(cv);
   }

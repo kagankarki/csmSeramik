@@ -9,6 +9,7 @@ Statik site, derleme adımı yok. Vercel'de **Framework Preset: Other** seçip o
 - `karo/` – ürün fotoğraflarından düzleştirilmiş karo yüzleri (`<id>.jpg`, `n` adet yan yana)
 - `karo.js` – karo çizimi, döşeme düzenleri, render katmanlarının birleştirilmesi
 - `app.js` – stüdyo, katalog, teklif listesi, uygulama galerisi, Mainzu, kataloglar, form
+- Stüdyoda her oda iki sahnedir: duvar (`banyo`) ve zemin (`banyo-zemin`). Zeminde karolar kuş bakışı döşenir, `karo.js` planı perspektife yatırır.
 - `sahne/` – Blender katmanları: `-on` (eşyalar), `-isik` (duvardaki ışık ve gölge), `-parlak` (sır yansıması)
 - `blender/sahneler.py` – sahnelerin modeli; katmanları yeniden üretir
 - `foto/` – csmseramik.com'daki uygulama, bar önü, Mainzu ve katalog görselleri

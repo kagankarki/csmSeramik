@@ -5,6 +5,10 @@ Her sahne üç katman üretir; tarayıcı gerçek karoyu bunların arasına yerl
   sahne/<ad>-isik.webp    duvara düşen ışık ve gölge (çarpma katmanı)
   sahne/<ad>-parlak.webp  sırlı yüzeyin yansıması (ekran katmanı)
 
+Sonu -zemin olan sahnelerde (banyo-zemin, mutfak-zemin, bar-zemin) duvar yerine yer
+saydamdır ve kamera yere bakar. Kamera eğilmez, yalnız kaydırılır: karo.js bu yüzden
+zemini tek formülle perspektife oturtur. AYAR değişirse karo.js içindeki SC de değişmeli.
+
 Kullanım: python blender/sahneler.py banyo [ölçek=1.0] [örnek=160] [çıktı=sahne]
 """
 import bpy, math, sys, os, random, tempfile, json
@@ -13,6 +17,7 @@ from mathutils import Vector
 from PIL import Image
 
 AD = sys.argv[1]
+ZEM = AD.endswith('-zemin')
 OLCEK = float(sys.argv[2]) if len(sys.argv) > 2 else 1.0
 ORNEK = int(sys.argv[3]) if len(sys.argv) > 3 else 160
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -25,6 +30,9 @@ AYAR = {
     'banyo': dict(en=3.9, alt=-.36, px=(1920, 1080), uzak=5.0, goz=1.2),
     'mutfak': dict(en=3.1, alt=.44, px=(1920, 1080), uzak=4.2, goz=1.35),
     'bar': dict(en=4.5, alt=-.24, px=(1920, 1080), uzak=6.0, goz=1.4),
+    'banyo-zemin': dict(en=4.6, alt=-1.55, px=(1920, 1080), uzak=5.0, goz=1.6),
+    'mutfak-zemin': dict(en=4.6, alt=-1.5, px=(1920, 1080), uzak=5.0, goz=1.6),
+    'bar-zemin': dict(en=5.2, alt=-1.6, px=(1920, 1080), uzak=5.4, goz=1.65),
     'ebat': dict(en=6.6, alt=-.3, px=(1980, 780), uzak=8.0, goz=1.2),
 }
 A = AYAR[AD]
@@ -243,6 +251,7 @@ def tabure(yer, h=.45, r=.16, don=0, ust=CEVIZ, ayak=None):
 
 
 def seramik_zemin(m, a=.6, g=.004, x0=-4.2, nx=14, ny=7, z=0):
+    if ZEM: return
     kutu((9, 5, .02), (0, -2.4, z - .014), DERZ, 0); o = None
     for i in range(nx):
         for j in range(ny):
@@ -304,6 +313,9 @@ kam.shift_y = (A['alt'] + BOY / 2 - A['goz']) / A['en']
 
 def duvar(z0, z1):
     e = A['en'] * .75
+    if ZEM:  # karo yere döşenir, duvar düz boyalı kalır
+        kutu((12, .1, 4), (0, .05, 2), mat('boya', '#e9e4da', .85, bump=(14, .12, .004)), 0)
+        return ekle('ZEMIN', [(-6, 0, 0), (-6, -7, 0), (6, -7, 0), (6, 0, 0)], [(0, 1, 2, 3)], SIVA, False)
     return ekle('DUVAR', [(-e, 0, z0), (e, 0, z0), (e, 0, z1), (-e, 0, z1)], [(0, 1, 2, 3)], SIVA, False)
 
 
@@ -369,8 +381,7 @@ def banyo():
     torna([(0, 0), (.032, 0), (.037, .01), (.037, .07), (.033, .07), (.03, .01), (0, .01)], (-.40, -.80, .47), KREM, 48)
     # bitki
     saksi((1.67, -.42, 0), .19, .34, MERCAN); bitki((1.67, -.42, .29), .92, 22, 5, .05)
-    # yer havlusu
-    dunya('#dbe8f7', .62); gunes(3.6, (.2, 0, .72)); oda_yansimasi()
+    dunya('#dbe8f7', .62); gunes(3.6, (-.1, -1.45, 0) if ZEM else (.2, 0, .72)); oda_yansimasi()
 
 
 def koy_sabun(y):
@@ -433,7 +444,10 @@ def mutfak():
     boru([(cx + .082 * math.cos(a), cy, zt + .125 + .125 * math.sin(a)) for a in np.linspace(.12, math.pi - .12, 24)], .0065, SIYAH, False)
     # raf altı ışığı
     alan((-.34, -.12, rz - .025), (-.34, -.10, .9), (1.8, .02), 2.2, '#ffd9a8')
-    dunya('#dbe8f7', .62); gunes(3.6, (.25, 0, 1.38)); oda_yansimasi()
+    if ZEM:
+        sandalye((-1.22, -1.52, 0), 2.5); masa((-.80, -1.12, 0), .34, .74)
+        saksi((1.78, -.98, 0), .17, .30, MERCAN); bitki((1.78, -.98, .25), .8, 20, 5, .05)
+    dunya('#dbe8f7', .62); gunes(3.6, (.35, -1.6, 0) if ZEM else (.25, 0, 1.38)); oda_yansimasi()
 
 
 def bar():
@@ -498,8 +512,40 @@ def bar():
         torna([(0, .035), (.022, .042), (.03, .065), (.022, .09), (0, .1)], (x, -.12, z), ic, 32)
         l = bpy.data.lights.new('s', 'SPOT'); l.energy = 34; l.spot_size = 2.1; l.spot_blend = .9; l.shadow_soft_size = .045; l.color = rgb('#ffd29a')[:3]; k = bpy.data.objects.new('s', l); k.location = (x, -.14, z + .02); k.rotation_euler = (-.10, 0, 0); sc.collection.objects.link(k)
     # tabureler
+    if ZEM:
+        kutu((10, .02, 1.05), (0, -.011, .525), mat('barim', '#14505c', .6), 0)
+        for i in range(60): torna([(.014, .06), (.014, 1.02)], (-3 + i * .1, -.024, 0), MESED, 16)
+        kutu((10, .03, .06), (0, -.03, .03), PIRINC, .002)
+        masa((-1.12, -1.75, 0), .32, .74); sandalye((-1.62, -1.98, 0), -1.1); sandalye((-.62, -1.6, 0), 1.75)
+        for o in fincan(TURKUAZ, .042, True): o.location = (-1.06, -1.80, .746)
     for i, x in enumerate((-1.66, -.58, .52, 1.62)): tabure((x, -.60, 0), .70, .165, .5 + i * .35, MESE, SIYAH)
-    dunya('#c9d8ea', .34); alan((-3.4, -4.4, 3.3), (0, 0, .8), (2.2, 1.6), 190, '#fff1de'); alan((3.6, -3.5, 2.2), (.5, 0, .8), (1.5, 1.5), 40, '#cfe0ff'); oda_yansimasi()
+    dunya('#c9d8ea', .5 if ZEM else .34); alan((-3.4, -4.4, 3.3), (0, 0, .8), (2.2, 1.6), 190, '#fff1de'); alan((3.6, -3.5, 2.2), (.5, 0, .8), (1.5, 1.5), 40, '#cfe0ff'); oda_yansimasi()
+
+
+def grup(f, yer, don):
+    """f'nin çizdiklerini birlikte döndürüp yerine koyar."""
+    once = set(sc.objects); f(); e = bpy.data.objects.new('grup', None); sc.collection.objects.link(e)
+    for o in set(sc.objects) - once - {e}: o.parent = e
+    e.location = yer; e.rotation_euler.z = don
+
+
+def masa(yer, r, h):
+    x, y, _ = yer
+    torna([(0, h - .024), (r - .01, h - .024), (r, h - .016), (r, h - .004), (r - .006, h), (0, h)], yer, KUVARS, 96)
+    torna([(0, 0), (.19, 0), (.19, .008), (.03, .024), (.02, .05), (.02, h - .04), (.07, h - .024), (0, h - .024)], yer, SIYAH, 64)
+
+
+def sandalye_ciz(sx, sy):
+    kutu((.42, .41, .032), (sx, sy, .455), MESE, .014)
+    for a in (-1, 1):
+        boru([(sx + a * .175, sy - .17, .45), (sx + a * .195, sy - .195, 0)], .0145, MESED, False); boru([(sx + a * .20, sy + .215, 0), (sx + a * .175, sy + .17, .45), (sx + a * .18, sy + .225, .86)], .0145, MESED)
+        boru([(sx + a * .185, sy - .18, .2), (sx + a * .187, sy + .19, .2)], .009, MESE, False)
+    boru([(sx - .185, sy + .222, .80), (sx, sy + .262, .81), (sx + .185, sy + .222, .80)], .02, MESE)
+    for i in range(5): x = (i - 2) * .066; boru([(sx + x, sy + .165, .465), (sx + x * 1.05, sy + .245 - abs(x) * .1, .80)], .0065, MESE, False)
+
+
+def sandalye(yer, don=0):
+    grup(lambda: sandalye_ciz(0, 0), yer, don)
 
 
 def ebat():
@@ -515,17 +561,12 @@ def ebat():
     torna([(0, 0), (.026, 0), (.026, .01), (0, .012)], (kx + .345, -.026, 1.02), PIRINC, 32, (math.pi / 2, 0, 0)); boru([(kx + .345, -.03, 1.02), (kx + .345, -.075, 1.02), (kx + .235, -.08, 1.02)], .009, PIRINC, False)
     # süpürgelik
     # sandalye
-    sx, sy = -1.72, -.33; kutu((.42, .41, .032), (sx, sy, .455), MESE, .014)
-    for a in (-1, 1):
-        boru([(sx + a * .175, sy - .17, .45), (sx + a * .195, sy - .195, 0)], .0145, MESED, False); boru([(sx + a * .20, sy + .215, 0), (sx + a * .175, sy + .17, .45), (sx + a * .18, sy + .225, .86)], .0145, MESED)
-        boru([(sx + a * .185, sy - .18, .2), (sx + a * .187, sy + .19, .2)], .009, MESE, False)
-    boru([(sx - .185, sy + .222, .80), (sx, sy + .262, .81), (sx + .185, sy + .222, .80)], .02, MESE)
-    for i in range(5): x = (i - 2) * .066; boru([(sx + x, sy + .165, .465), (sx + x * 1.05, sy + .245 - abs(x) * .1, .80)], .0065, MESE, False)
+    sx, sy = -1.72, -.33; sandalye_ciz(sx, sy)
     torna([(0, 0), (.13, .0), (.155, .012), (.15, .03), (0, .036)], (sx, sy - .01, .47), mat('minder', '#e0573c', .95, kadife=.5, bump=(200, .5, .003)), 60)
     dunya('#dbe8f7', .7); gunes(3.0, (.6, 0, 1.25), (.6, .8, -.55)); oda_yansimasi()
 
 
-globals()[AD]()
+globals()[AD.split('-')[0]]()
 
 # ---------- render ----------
 sc.render.engine = 'CYCLES'; C = sc.cycles; C.device = 'CPU'; C.samples = ORNEK; C.use_adaptive_sampling = True; C.adaptive_threshold = .015
@@ -568,9 +609,14 @@ def yaz(a, ad, q):
     Image.fromarray((srgb(a) * 255 + .5).astype(np.uint8), 'RGB').save(os.path.join(CIKTI, ad), quality=q, method=6)
 
 
+def uzat(a, ic):
+    """Zeminin bittiği satırı yukarı uzatır; duvar dibinde açık renk çizgi kalmaz."""
+    if ZEM: r = int(np.argmax(ic.mean(1) > .9)) + 2; a[:r] = a[r]
+
+
 os.makedirs(CIKTI, exist_ok=True)
-a = ciz('isik'); ic = a[..., 3] > .99; L = a[..., :3]; p = np.percentile(L[ic].mean(1), 96); L = L / p * .97; L[~ic] = 1; yaz(L, AD + '-isik.webp', 84)
-b = ciz('parlak'); ic = b[..., 3] > .99; b = b[..., :3].copy(); b[~ic] = 0; b = np.maximum(0, b - np.percentile(b[ic], 8)); yaz(b * 1.25 / p, AD + '-parlak.webp', 78)
+a = ciz('isik'); ic = a[..., 3] > .99; L = a[..., :3]; p = np.percentile(L[ic].mean(1), 96); L = L / p * .97; L[~ic] = 1; uzat(L, ic); yaz(L, AD + '-isik.webp', 84)
+b = ciz('parlak'); ic = b[..., 3] > .99; b = b[..., :3].copy(); b[~ic] = 0; b = np.maximum(0, b - np.percentile(b[ic], 8)); uzat(b, ic); yaz(b * 1.25 / p, AD + '-parlak.webp', 78)
 POZ = min(.85, math.log2(.92 / p) + .3)  # eşyalar duvarla aynı pozlamada olsun
 ciz('on').save(os.path.join(CIKTI, AD + '-on.webp'), quality=86, method=6)
 print('BITTI', AD, 'isik', round(float(p), 3), 'poz', round(POZ, 2), flush=True)
