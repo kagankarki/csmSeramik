@@ -3,7 +3,7 @@
   const wa = t => `https://wa.me/${TEL}?text=${encodeURIComponent(t)}`;
   const ic = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`, ODA = { banyo: 'bathtub', mutfak: 'cooking-pot', bar: 'coffee' };
   // Aynı oda iki yerden denenir: duvar ve zemin ayrı Blender sahneleridir
-  const YER = { duvar: 'Duvar', zemin: 'Zemin' }, zem = () => st.yer === 'zemin', sah = () => st.oda + (zem() ? '-zemin' : '');
+  const YER = { zemin: 'Zemin', duvar: 'Duvar' }, zem = () => st.yer === 'zemin', sah = () => st.oda + (zem() ? '-zemin' : '');
   // Döşeme şekillerinin küçük krokileri
   const kro = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.8"><path d="${d}"/></svg>`;
   const KRO = { duz: 'M2 3h20v18H2zM2 9h20M2 15h20M12 3v18', kaydir: 'M2 3h20v18H2zM2 9h20M2 15h20M12 3v6M7 9v6M17 9v6M12 15v6', dik: 'M3 2h18v20H3zM9 2v20M15 2v20M3 12h18', dikkay: 'M3 2h18v20H3zM9 2v20M15 2v20M3 12h6M9 7h6M9 17h6M15 12h6', balik: 'M2 9l10-7 10 7M2 16l10-7 10 7M2 23l10-7 10 7M12 2v21' };
@@ -12,7 +12,8 @@
   const tr = (n, d = 1) => n.toLocaleString('tr-TR', { maximumFractionDigits: d });
   const low = s => s.toLocaleLowerCase('tr');
   const DERZ = { Beyaz: '#eeeeea', Gri: '#a9adb0', Antrasit: '#3c4045', Bej: '#d8c7a8', Kobalt: '#1f49b0' };
-  let st = { p: 0, oda: 'banyo', yer: 'duvar', pat: 'dik', derz: 'Beyaz', over: [], fir: 1 }, list = [];
+  // Müşteriler en çok zemin için bakıyor: site zeminle ve zemine uygun bir karoyla açılır
+  let st = { p: Math.max(0, P.findIndex(p => p.slug === 'antik-green')), oda: 'banyo', yer: 'zemin', pat: 'dik', derz: 'Beyaz', over: [], fir: 1 }, list = [];
   try { list = (JSON.parse(localStorage.getItem('csm-liste-2')) || []).filter(q => P[q.id]); } catch { }
 
   /* ---- Stüdyo ---- */
@@ -220,7 +221,7 @@ if (e.target.closest('.tabbar a, .logo, nav a')) ac(null);
   const FL = ['en', 'boy', 'fire', 'ara', 'fe', 'fr', 'fg', 'fm', 'ad', 'is', 'msg'];
   function start(d) {
     if (d?.st && P[d.st.p]) { st = { yer: 'duvar', ...d.st }; ov = new Map(d.st.over); FL.forEach(i => { if (d.f?.[i] != null) $(i).value = d.f[i]; }); }
-    ac(null); save(); sync(); paint(); show(); bak($('sw')); bak($('sw2')); setTimeout(() => ipucu('Karolara dokunun, tek tek değiştirin', 4500), window.DEMO ? 5000 : 1500); scale();
+    ac(null); save(); sync(); paint(); show(); bak($('sw')); bak($('sw2')); { const s = $('sw'), b = s.querySelector('[aria-pressed=true]'); if (b) s.scrollLeft = b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2; } setTimeout(() => ipucu('Karolara dokunun, tek tek değiştirin', 4500), window.DEMO ? 5000 : 1500); scale();
     let w = innerWidth, T; const ro = new ResizeObserver(() => { clearTimeout(T); T = setTimeout(() => { paint(); if (w !== innerWidth) { w = innerWidth; scale(); show(); } }, 120); }); ro.observe(cv);
   }
   const hot = window.claude?.hot; hot?.snapshot?.(() => ({ st: { ...st, over: [...ov] }, f: Object.fromEntries(FL.map(i => [i, $(i).value])) }));
