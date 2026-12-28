@@ -4,7 +4,7 @@ Statik site, derleme adımı yok. Vercel'de **Framework Preset: Other** seçip o
 
 - `index.html` – sayfa
 - `stil.css` – tasarım (renkler logodan: siyah, beyaz, turuncu)
-- `logo/` – csmseramik.com'daki logo: üst çubuk, altbilgi ve sekme ikonu
+- `logo/` – csmseramik.com'daki logo: üst çubuk, altbilgi ve sekme ikonu; `logo/ref/` referans logoları (csmseramik.com'daki toplu görselden kesildi)
 - `urunler.js` – ürün listesi (ad, marka, ebat, renk)
 - `karo/` – ürün fotoğraflarından düzleştirilmiş karo yüzleri (`<id>.jpg`, `n` adet yan yana)
 - `karo.js` – karo çizimi, döşeme düzenleri, render katmanlarının birleştirilmesi

@@ -195,6 +195,9 @@
   $('gal').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) goster(gn + +b.dataset.n); }); $('gal').addEventListener('keydown', e => { const y = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (y) goster(gn + y); });
   let dx = 0; $('gi').addEventListener('touchstart', e => dx = e.touches[0].clientX, { passive: true }); $('gi').addEventListener('touchend', e => { const f = e.changedTouches[0].clientX - dx; if (Math.abs(f) > 45) goster(gn - Math.sign(f)); }, { passive: true });
 
+  /* ---- Referans logoları ---- */
+  { const a = $('akan'), y = a.firstElementChild, k = y.firstElementChild.cloneNode(true); k.setAttribute('aria-hidden', 'true'); k.querySelectorAll('img').forEach(i => i.alt = ''); y.append(k); a.addEventListener('click', () => a.classList.toggle('dur')); }
+
   /* ---- Mainzu ve kataloglar ---- */
   const MZ = [['fuocco', 'Bellagio Fuocco'], ['escama', 'Escama Blu ve Bellagio Blu'], ['armoni', 'Armoni Green'], ['samui', 'Samui Green Stone'], ['anticato', 'Anticato Color'], ['bellagio', 'Bellagio Aquamarine'], ['portofino', 'Portofino ve Carino Bleu'], ['argile', 'Argile Rose'], ['bayonne', 'Bayonne Green'], ['infantas', 'Infantas Cocina'], ['alboran', 'Alboran Aqua'], ['tropic', 'Tropic White'], ['arrebato', 'Arrebato Emerald ve Tahiti'], ['bissel', 'Bissel Negro'], ['compass', 'Bali Compass Sand'], ['elios', 'Elios ve Armoni White'], ['alhaurin', 'Alhaurin Green'], ['bali', 'Bali Stones White']];
   $('serit').innerHTML = MZ.map(([k, ad]) => `<figure><img src="foto/mainzu-${k}.webp" alt="${ad} karolu mekân" loading="lazy" decoding="async"><figcaption><b>${ad}</b><a class="b s" href="${wa(`Merhaba, Mainzu ${ad} serisi için fiyat ve stok bilgisi alabilir miyim?`)}">${ic('whatsapp-logo')}Fiyat sor</a></figcaption></figure>`).join('');
