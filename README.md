@@ -19,6 +19,6 @@ Sahneleri yeniden üretmek için (Python 3.13): `pip install bpy==5.3.1 pillow`,
 
 Yerelde çalıştırma: `python3 -m http.server`
 
-`vercel.json` önizleme sürümünü arama motorlarından gizler. Site gerçekten yayına alınırken bu dosyadaki `X-Robots-Tag` başlığını ve `index.html` başındaki Explorience demo ekranı ile altbilgideki demo satırını kaldırın.
+`vercel.json` önizleme sürümünü arama motorlarından gizler. Site gerçekten yayına alınırken bu dosyadaki `X-Robots-Tag` başlığını ve `index.html` başındaki Explorience demo ekranı ile altbilgideki demo satırını ve rapor bağlantısını (`rapor/` klasörüyle birlikte) kaldırın.
 
 İkonlar: Phosphor Icons 2.1.1 (MIT).
