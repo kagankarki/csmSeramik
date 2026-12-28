@@ -210,12 +210,16 @@
   document.addEventListener('click', async e => {
     const c = e.target.closest('[data-copy]'); if (e.target.closest('[data-kv]')) $('kvd').showModal(); if (e.target.closest('[data-x]') || e.target.tagName === 'DIALOG') e.target.closest('dialog').close();
     if (c) { const l = c.querySelector('span'), old = c.dataset.old ||= l.textContent; try { await navigator.clipboard.writeText($(c.dataset.copy).textContent); l.textContent = 'Kopyalandı'; } catch { l.textContent = 'Kopyalanamadı'; } setTimeout(() => l.textContent = old, 1800); }
-if (e.target.closest('.tabbar a, .logo, nav a')) ac(null);
+    if (e.target.closest('.logo, nav a')) { ac(null); menu(false); }
   });
   $('lst').addEventListener('close', show);
-  // Bulunulan bölüm menülerde işaretlenir
+  // Telefon menüsü: sağ üstten açılır; dışına dokununca, bağlantıya basınca veya Esc ile kapanır
+  function menu(v) { $('menu').classList.toggle('acik', v); $('perde').hidden = !v; $('menuAc').setAttribute('aria-expanded', v); $('menuAc').setAttribute('aria-label', v ? 'Menüyü kapat' : 'Menüyü aç'); if (v) { ac(null); isaretle(); } }
+  $('menuAc').addEventListener('click', () => menu($('perde').hidden)); $('perde').addEventListener('click', () => menu(false)); $('listeAc').addEventListener('click', () => menu(false));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('perde').hidden) { menu(false); $('menuAc').focus(); } }); matchMedia('(min-width:901px)').addEventListener('change', () => menu(false));
+  // Bulunulan bölüm menüde işaretlenir
   const bolum = ['ust', 'urunler', 'uygulama', 'mainzu', 'katalog', 'neden', 'hakkimizda', 'iletisim'].map(i => i === 'ust' ? $('stu') : $(i)); let bekle = 0;
-  const isaretle = () => { bekle = 0; const y = innerHeight * .4, b = bolum.filter(b => b.getBoundingClientRect().top < y).pop() || bolum[0], id = b.id === 'stu' ? 'ust' : b.id, alt = { mainzu: 'uygulama', neden: '-', hakkimizda: '-' }; document.querySelectorAll('nav.ana a').forEach(a => a.classList.toggle('on', a.hash === '#' + id)); document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('on', a.hash === '#' + (alt[id] || id))); if (sekme && innerWidth <= 900 && $('stu').getBoundingClientRect().bottom < innerHeight * .35) ac(null); };
+  const isaretle = () => { bekle = 0; const y = innerHeight * .4, b = bolum.filter(b => b.getBoundingClientRect().top < y).pop() || bolum[0], id = b.id === 'stu' ? 'ust' : b.id; document.querySelectorAll('nav.ana a').forEach(a => a.classList.toggle('on', a.hash === '#' + id)); if (sekme && innerWidth <= 900 && $('stu').getBoundingClientRect().bottom < innerHeight * .35) ac(null); };
   addEventListener('scroll', () => { bekle ||= requestAnimationFrame(isaretle); }, { passive: true });
   // Diğer odalar boşta kalınca hazırlanır
   addEventListener('load', () => setTimeout(() => [...Object.keys(ODA), 'banyo-zemin'].forEach(sahne), 1500));
