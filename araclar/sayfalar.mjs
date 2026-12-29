@@ -78,7 +78,7 @@ listeSayfa('/seramik', 'Seramik ve fayans modelleri', `Ankara Ulus'taki mağazam
 
 const bugun = new Date().toISOString().slice(0, 10), yaz = (f, s) => fs.writeFileSync(path.join(KOK, f), s), kayit = (u, img) => `<url><loc>${SITE}${u}</loc><lastmod>${bugun}</lastmod>${img ? `<image:image><image:loc>${SITE}${img}</image:loc></image:image>` : ''}</url>`;
 yaz('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${[kayit('/'), kayit('/seramik'), ...HUB.map(h => kayit(h.yol)), ...P.map(p => kayit(url(p), `/seramik/gorsel/${YOL(p)}.jpg`))].join('\n')}\n</urlset>\n`);
-yaz('robots.txt', `User-agent: *\nAllow: /\nDisallow: /rapor/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+yaz('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 // Ana sayfadaki grup bağlantıları ve adresler de buradan yenilenir
 const ham = oku('index.html'), A = '<!-- hub -->', B = '<!-- /hub -->', i = ham.indexOf(A), j = ham.indexOf(B); if (i < 0 || j < 0) throw new Error('index.html içinde hub işaretleri yok');
 yaz('index.html', (ham.slice(0, i) + A + hubs + ham.slice(j)).replace(/(rel="canonical" href="|property="og:url" content=")https?:\/\/[^"/]+/g, `$1${SITE}`).replace(/(property="og:image" content=")https?:\/\/[^"/]+/g, `$1${SITE}`));

@@ -25,6 +25,6 @@ Yerelde çalıştırma: `python3 -m http.server`
 
 **Asıl alan adına geçerken:** `araclar/ortak.js` içindeki `SITE` adresini ve `index.html` içindeki yapılandırılmış veri adreslerini değiştirip `node araclar/sayfalar.mjs` çalıştırın, eski csmseramik.com adreslerini `vercel.json` ile yeni sayfalara yönlendirin, `sitemap.xml` adresini Google Search Console'a ekleyin.
 
-`vercel.json` önizleme sürümünü arama motorlarından gizler. Site gerçekten yayına alınırken bu dosyadaki `X-Robots-Tag` başlığını ve `index.html` başındaki Explorience demo ekranı ile altbilgideki demo satırını ve rapor bağlantısını (`rapor/` klasörüyle birlikte) kaldırın.
+Site arama motorlarına açıktır; `vercel.json` yalnız `rapor/` klasörünü gizler. Site gerçekten yayına alınırken `index.html` başındaki Explorience demo ekranı ile altbilgideki demo satırını ve rapor bağlantısını (`rapor/` klasörüyle birlikte) kaldırın.
 
 İkonlar: Phosphor Icons 2.1.1 (MIT).
