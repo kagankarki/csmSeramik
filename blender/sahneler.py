@@ -44,7 +44,7 @@ AYAR = {
     'bar-zemin': dict(en=5.2, alt=-1.6, px=(1920, 1080), uzak=5.4, goz=1.65),
     'ebat': dict(en=6.6, alt=-.3, px=(1980, 780), uzak=8.0, goz=1.2),
 }
-# yakından bakılan yerler: kadrajın ortası, görüntünün oranı olarak (karo.js SC yerler ile aynı)
+# yakın plan eşya çizimleri: kadrajın ortası, görüntünün oranı olarak (karo.js SC detay ile aynı)
 YAKIN = 2.2
 DETAY = {
     'banyo': ((0.23, 0.4), (0.66, 0.7)),
