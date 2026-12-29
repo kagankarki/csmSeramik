@@ -11,6 +11,7 @@ Statik site, derleme adımı yok. Vercel'de **Framework Preset: Other** seçip o
 - `app.js` – stüdyo, katalog, teklif listesi, uygulama galerisi, Mainzu, kataloglar, form
 - Mekânlar `app.js` içindeki `ODA` listesindedir: banyo, salon, teras, balkon, tezgâh arkası (mutfak) ve bar önü. Duvarın ve zeminin karosu ayrı seçilir, ikisi aynı sahnede görünür. Zeminde karolar kuş bakışı döşenir, `karo.js` planı perspektife yatırır; kamera ölçüleri (`SC`) `sahneler.py` içindeki `AYAR` ile aynı olmalıdır.
 - `sahne/` – Blender katmanları: `-on` (eşyalar), `-isik` (duvar ve zemindeki ışık ve gölge), `-parlak` (sır yansıması)
+- `sahne/<ad>-d1.webp` ... – mekânda gidilen yerlerin (lavabo, ocak, sehpa) yakın planları. Yerler `karo.js` içinde `yerler`, `sahneler.py` içinde `DETAY` listesindedir, ikisi aynı olmalıdır. Üretmek için: `python blender/sahneler.py banyo 0.85 72 sahne detay`
 - `blender/sahneler.py` – sahnelerin modeli; katmanları yeniden üretir
 - `foto/` – csmseramik.com'daki uygulama, bar önü, Mainzu ve katalog görselleri
 - `bar|banyo|mutfak|hamam|dus.jpg` – "Hazır fikirler" kartları

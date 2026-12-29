@@ -34,23 +34,43 @@
     cancelAnimationFrame(raf); raf = 0; const once = o, ayni = once && once.oda === ad, Y = yuz();
     // Sahne değişirse eski görüntü yumuşakça silinir
     if (once && !ayni && !calm.matches) { const e = K.mk(cv.width, cv.height); e.getContext('2d').drawImage(cv, 0, 0); e.className = 'eski'; cv.after(e); e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 480, easing: 'ease' }).onfinish = () => e.remove(); }
-    if (!ayni) { bk = { z: 1, x: 0, y: 0 }; gezDurum(); }
+    if (!ayni) { cancelAnimationFrame(zR); bk = { z: 1, x: 0, y: 0 }; gezDurum(); }
     // Eski karolar altta kalır, yeniler üstüne yerleşir
     let prev = null; const es = ayni && once.yuz[Y]; if (anim && es?.plan && !calm.matches) { prev = K.mk(es.plan.width, es.plan.height); prev.getContext('2d').drawImage(es.plan, 0, 0); }
     // Değişmeyen yüzey yeniden döşenmez
     if (ayni) for (const k in yeni) { const a = once.yuz[k], b = yeni[k]; if (!a || !b || a.p !== b.p || a.pat !== b.pat || (anim && k === Y)) continue; b.list = a.list; b.Q = a.Q; b.yan = a.yan; if (k !== Y && a.derz === b.derz) { b.plan = a.plan; b.PS = a.PS; b.no = a.no; } else b.PS = a.PS; }
-    o = { oda: ad, yuz: yeni, yuzey: Y, prev, org, bak: bk };
-    if (!prev) { draw(cv, o); return; }
-    const t0 = performance.now(), step = n => { o.t = Math.max(0, n - t0); if (draw(cv, o)) raf = requestAnimationFrame(step); else { raf = 0; o.t = o.prev = null; o.yuz[Y].plan = null; draw(cv, o); } }; raf = requestAnimationFrame(step);
+    o = { oda: ad, c: ayni && once.c, yuz: yeni, yuzey: Y, prev, org, bak: bk };
+    enYakin(); nokKur(); if (!prev) { ciz(); return; }
+    const t0 = performance.now(), step = n => { o.t = Math.max(0, n - t0); if (ciz()) raf = requestAnimationFrame(step); else { raf = 0; o.t = o.prev = null; o.yuz[Y].plan = null; ciz(); } }; raf = requestAnimationFrame(step);
   }
 
   /* ---- Mekânda gezinme: sürükleyerek bakınma, düğmeyle, iki parmakla veya Ctrl + tekerlekle yaklaşma ---- */
-  const ENZ = 2.4; let gR = 0, gT = 0, zR = 0; const gezDurum = () => { $('uzak').disabled = bk.z <= 1.01; $('yakin').disabled = bk.z >= ENZ - .01; cv.classList.toggle('gezin', bk.z > 1.01); };
-  function gezCiz() { gezDurum(); clearTimeout(gT); gT = setTimeout(() => { if (o && !raf) { o.hizli = false; draw(cv, o); } }, 170); gR ||= requestAnimationFrame(() => { gR = 0; if (o && !raf) { o.hizli = true; draw(cv, o); } }); }
+  const ENZ = 2.8; let gR = 0, gT = 0, zR = 0; const gezDurum = () => { $('uzak').disabled = bk.z <= 1.01; $('yakin').disabled = bk.z >= ENZ - .01; cv.classList.toggle('gezin', bk.z > 1.01); $('tumu').hidden = bk.z <= 1.01; };
+  const ciz = () => { const r = draw(cv, o); nokYer(); return r; };
+  function gezCiz() { gezDurum(); clearTimeout(gT); gT = setTimeout(() => { if (o && !raf) { o.hizli = false; enYakin(); ciz(); } }, 170); gR ||= requestAnimationFrame(() => { gR = 0; if (o && !raf) { o.hizli = true; ciz(); } }); }
   function kay(dx, dy) { if (!o) return; const s = SC[o.oda]; bk.x -= dx / (s.en * o.S); bk.y -= dy / (s.boy * o.S); gezCiz(); }
   // px, py noktası ekranda yerinde kalır
   function yak(z, px, py) { if (!o) return; const s = SC[o.oda], b = cv.getBoundingClientRect(), z0 = bk.z; z = Math.min(ENZ, Math.max(1, z)); px ??= b.width / 2; py ??= b.height / 2; const S = o.S * z / z0, fx = (px - o.X) / (s.en * o.S) + .5, fy = (py - o.Y) / (s.boy * o.S); bk.z = z; bk.x = fx - (px - b.width / 2) / (s.en * S) - o.c[0]; bk.y = fy - (py - b.height / 2) / (s.boy * S) - o.c[1]; o.X = px - (fx - .5) * s.en * S; o.Y = py - fy * s.boy * S; o.S = S; gezCiz(); }
   function yakYumusak(k) { cancelAnimationFrame(zR); const a = bk.z, h = Math.min(ENZ, Math.max(1, a * k)); if (calm.matches) return yak(h); const t0 = performance.now(), f = n => { const t = Math.min(1, Math.max(0, n - t0) / 280); yak(a + (h - a) * (1 - (1 - t) ** 3)); if (t < 1) zR = requestAnimationFrame(f); }; zR = requestAnimationFrame(f); }
+  // Mekândaki yerler: lavabo, küvet, tezgâh... Düğmesine dokununca oraya gidilir
+  function git(x, y, z = Math.max(bk.z, K.YAKIN)) {
+    if (!o) return; cancelAnimationFrame(zR); $('ipucu').classList.add('yok'); const a = [bk.z, o.c[0] + bk.x, o.c[1] + bk.y], c = o.c, yer = t => { bk.z = a[0] + (z - a[0]) * t; bk.x = a[1] + (x - a[1]) * t - c[0]; bk.y = a[2] + (y - a[2]) * t - c[1]; gezCiz(); };
+    if (calm.matches) return yer(1); const t0 = performance.now(), f = n => { const t = Math.min(1, Math.max(0, n - t0) / 700); yer(t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2); if (t < 1) zR = requestAnimationFrame(f); }; zR = requestAnimationFrame(f);
+  }
+  // Yakınlaşınca bakılan yerin sık pikselli çizimi yüklenir
+  function enYakin() { const s = SC[o.oda], y = s.yerler; if (bk.z < 1.25) { o.nok = -1; return; } const u = q => Math.hypot(q[1] - o.c[0] - bk.x, (q[2] - o.c[1] - bk.y) * .56), i = o.c ? y.reduce((a, q, i) => u(q) < u(y[a]) ? i : a, 0) : -1; o.nok = i; if (i < 0) return; const n = o, d = K.detay(o.oda, i); if (!d.im) d.ok.then(() => { if (o === n && o.nok === i && !raf) ciz(); }); }
+  function nokKur() { if ($('nok').dataset.o === o.oda) return; $('nok').dataset.o = o.oda; $('nok').innerHTML = SC[o.oda].yerler.map((q, i) => `<button type="button" data-i="${i}" aria-label="${q[0]}, yakından bak"><i></i>${q[0]}</button>`).join(''); }
+  // Düğmeler sahneyle birlikte kayar; kadraj dışında kalan kenarda bekler, öteki düğmelerin altına girmez
+  function nokYer() {
+    const s = SC[o.oda], k = cv.getBoundingClientRect(), dolu = ['yer', 'now', 'gezin', 'tumu'].map($).concat(document.querySelector('.arac')).filter(e => !e.hidden).map(e => { const r = e.getBoundingClientRect(); return [r.left - k.left, r.top - k.top, r.right - k.left, r.bottom - k.top]; });
+    [...$('nok').children].forEach((b, i) => {
+      const q = s.yerler[i], w = b.offsetWidth / 2 + 8, h = 26; let x = o.X + (q[1] - .5) * s.en * o.S, y = o.Y + q[2] * s.boy * o.S; const orta = bk.z > 1.6 && Math.hypot(x - k.width / 2, y - k.height / 2) < Math.min(k.width, k.height) * .3;
+      x = Math.max(w, Math.min(k.width - w, x)); y = Math.max(h, Math.min(k.height - h, y));
+      for (let t = 0; t < 3; t++) for (const r of dolu) if (x + w > r[0] && x - w < r[2] && y + h > r[1] && y - h < r[3]) y = (r[1] + r[3]) / 2 < k.height / 2 ? r[3] + h : r[1] - h;
+      b.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; b.classList.toggle('orda', orta); b.tabIndex = orta ? -1 : 0; dolu.push([x - w, y - h, x + w, y + h]);
+    });
+  }
+  $('nok').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const q = SC[o.oda].yerler[b.dataset.i]; K.detay(o.oda, +b.dataset.i); git(q[1], q[2], K.YAKIN); } }); $('tumu').addEventListener('click', () => { git(o.c[0], o.c[1], 1); $('yakin').focus({ preventScroll: true }); });
   $('yakin').addEventListener('click', () => yakYumusak(1.4)); $('uzak').addEventListener('click', () => yakYumusak(1 / 1.4));
   $('gezin').addEventListener('keydown', e => { const y = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key]; if (y) { e.preventDefault(); kay(...y); } });
   cv.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); const b = cv.getBoundingClientRect(); yak(bk.z * Math.exp(-e.deltaY * .004), e.clientX - b.left, e.clientY - b.top); }, { passive: false });
@@ -127,12 +147,14 @@
   $('unmix').addEventListener('click', () => { st.ov = new Map(); sync(); paint(true); });
   cv.addEventListener('click', e => {
     if (suruk) { suruk = false; return; } if (!o) return;
-    const b = cv.getBoundingClientRect(), n = K.nokta(o, e.clientX - b.left, e.clientY - b.top); if (!n) return;
-    // Öteki yüzeye dokunmak onu seçer
-    if (n.yuz !== yuz()) { const k = oteki(); if (k) { yerSec(k); ipucu(`${ODA[st.oda].yer[k]} için karo seçin`); } return; }
+    const b = cv.getBoundingClientRect();
+    // Dokunmak karoyu değiştirmez, o yere götürür; tek tek karo yalnız Karıştır açıkken değişir
+    if (sekme !== 'mix') return git((e.clientX - b.left - o.X) / (SC[o.oda].en * o.S) + .5, (e.clientY - b.top - o.Y) / (SC[o.oda].boy * o.S));
+    const n = K.nokta(o, e.clientX - b.left, e.clientY - b.top); if (!n) return;
+    if (n.yuz !== yuz()) return;
     const y1 = o.yuz[n.yuz], Q = y1?.Q, p = P[st.p], { x, y } = n; if (!Q || y > Q.y + Q.h) return; if (st.fir < 0) return ipucu('Bu ebatta karıştıracak başka karo yok');
     const i = y1.list.findIndex(q => { const c = Math.cos(-q.r), s = Math.sin(-q.r), X = x - q.x, Y = y - q.y; return Math.abs(X * c - Y * s) <= p.w / 2 + .2 && Math.abs(X * s + Y * c) <= p.h / 2 + .2; });
-    if (i < 0) return; if (sekme !== 'mix') ac('mix'); st.ov.get(i) === st.fir ? st.ov.delete(i) : st.ov.set(i, st.fir); sum(); paint();
+    if (i < 0) return; st.ov.get(i) === st.fir ? st.ov.delete(i) : st.ov.set(i, st.fir); sum(); paint();
   });
   for (const i of ['en', 'boy']) $(i).addEventListener('input', sum);
   $('t-met').addEventListener('click', e => { const b = e.target.closest('[data-ad]'); if (!b) return; const i = $(b.dataset.ad); i.value = fmt(Math.max(.1, Math.round((num(i.value) + b.dataset.y * .1) * 10) / 10)); sum(); });
@@ -274,7 +296,7 @@
   const FL = ['en', 'boy', 'fire', 'ara', 'fe', 'fr', 'fg', 'fm', 'ad', 'is', 'msg'];
   function start(d) {
     if (d?.st?.s) { Object.assign(st, { oda: d.st.oda, yer: d.st.yer, fir: d.st.fir }); for (const k in d.st.s) st.s[k] = { ...d.st.s[k], ov: new Map(d.st.s[k].ov) }; FL.forEach(i => { if (d.f?.[i] != null) $(i).value = d.f[i]; }); }
-    ac(null); save(); sync(); paint(); show(); bak($('sw')); bak($('sw2')); ortala(); setTimeout(() => ipucu('Sürükleyip gezinin, karolara dokunun', 4500), window.DEMO ? 5000 : 1500); scale();
+    ac(null); save(); sync(); paint(); show(); bak($('sw')); bak($('sw2')); ortala(); setTimeout(() => ipucu('Dokunduğunuz yere yakından bakın', 4500), window.DEMO ? 5000 : 1500); scale();
     let w = innerWidth, T; const ro = new ResizeObserver(() => { clearTimeout(T); T = setTimeout(() => { paint(); if (w !== innerWidth) { w = innerWidth; scale(); show(); } }, 120); }); ro.observe(cv);
   }
   const hot = window.claude?.hot; hot?.snapshot?.(() => ({ st: { oda: st.oda, yer: st.yer, fir: st.fir, s: Object.fromEntries(Object.entries(st.s).map(([k, q]) => [k, { ...q, ov: [...q.ov] }])) }, f: Object.fromEntries(FL.map(i => [i, $(i).value])) }));

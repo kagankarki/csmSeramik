@@ -13,6 +13,7 @@ Sahneler: banyo salon mutfak bar bar-arka ebat, banyo-zemin salon-zemin teras-ze
 balkon-zemin mutfak-zemin bar-zemin
 
 Kullanım: python blender/sahneler.py banyo [ölçek=1.0] [örnek=160] [çıktı=sahne]
+Yakın planlar (<ad>-d1.webp ...): python blender/sahneler.py banyo 0.85 72 sahne detay
 """
 import bpy, math, sys, os, random, tempfile, json
 import numpy as np
@@ -42,6 +43,21 @@ AYAR = {
     'mutfak-zemin': dict(en=4.6, alt=-1.5, px=(1920, 1080), uzak=5.0, goz=1.6),
     'bar-zemin': dict(en=5.2, alt=-1.6, px=(1920, 1080), uzak=5.4, goz=1.65),
     'ebat': dict(en=6.6, alt=-.3, px=(1980, 780), uzak=8.0, goz=1.2),
+}
+# yakından bakılan yerler: kadrajın ortası, görüntünün oranı olarak (karo.js SC yerler ile aynı)
+YAKIN = 2.2
+DETAY = {
+    'banyo': ((0.23, 0.4), (0.66, 0.7)),
+    'salon': ((0.4, 0.55), (0.773, 0.7)),
+    'mutfak': ((0.38, 0.74), (0.7, 0.74)),
+    'bar': ((0.7, 0.42), (0.36, 0.773)),
+    'bar-arka': ((0.5, 0.24), (0.27, 0.74), (0.76, 0.74)),
+    'banyo-zemin': ((0.23, 0.24), (0.68, 0.36)),
+    'salon-zemin': ((0.45, 0.26), (0.38, 0.56), (0.773, 0.4)),
+    'teras-zemin': ((0.36, 0.26), (0.35, 0.58), (0.76, 0.36)),
+    'balkon-zemin': ((0.46, 0.36), (0.773, 0.4)),
+    'mutfak-zemin': ((0.27, 0.36), (0.66, 0.24)),
+    'bar-zemin': ((0.27, 0.5), (0.64, 0.32)),
 }
 A = AYAR[AD]
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -787,6 +803,14 @@ def uzat(a, ic):
 
 
 os.makedirs(CIKTI, exist_ok=True)
+if 'detay' in sys.argv[5:]:  # aynı kamera, yalnız kadraj daralır; pozlama ana çizimle aynı
+    en, ust = A['en'] / YAKIN, A['alt'] + BOY
+    q = OLCEK; OLCEK, C.samples = .3, 32; a = ciz('isik'); OLCEK, C.samples = q, ORNEK; L = a[..., :3][a[..., 3] > .99]; POZ = min(.85, math.log2(.92 / np.percentile(L.mean(1), 96)) + .3)
+    kam.lens = 36 * A['uzak'] / en
+    for i, (x, y) in enumerate(DETAY[AD]):
+        kam.shift_x = (x - .5) * A['en'] / en; kam.shift_y = (ust - y * BOY - A['goz']) / en
+        ciz('on').save(os.path.join(CIKTI, f'{AD}-d{i + 1}.webp'), quality=84, method=6)
+    print('BITTI', AD, 'detay', 'poz', round(POZ, 2), flush=True); sys.exit()
 a = ciz('isik'); ic = a[..., 3] > .99; L = a[..., :3]; p = np.percentile(L[ic].mean(1), 96); L = L / p * .97; L[~ic] = 1; uzat(L, ic); yaz(L, AD + '-isik.webp', 84)
 b = ciz('parlak'); ic = b[..., 3] > .99; b = b[..., :3].copy(); b[~ic] = 0; b = np.maximum(0, b - np.percentile(b[ic], 8)); uzat(b, ic); yaz(b * 1.25 / p, AD + '-parlak.webp', 78)
 POZ = min(.85, math.log2(.92 / p) + .3)  # eşyalar duvarla aynı pozlamada olsun

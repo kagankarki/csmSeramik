@@ -75,19 +75,20 @@ window.K = (() => {
   // ---- Oda sahneleri: Blender katmanları (blender/sahneler.py). Ölçüler cm, x görüntünün ortasında 0, y yukarıdan aşağı ----
   // en, boy: duvar düzleminde görüntü; duvar: [üst, alt] karolanan duvar; taban: zeminin duvara değdiği yer
   // goz, uzak: kameranın yüksekliği ve duvara uzaklığı (sahneler.py AYAR ile aynı); boya: karosuz duvarın rengi
+  // yerler: yakından gezilecek noktalar, ortası görüntünün oranı olarak (sahneler.py DETAY ile aynı); YAKIN: oradaki yakınlık
   // odak/genis: dar ve geniş ekranda ortada kalacak yer (0-1)
-  const SC = {
-    banyo: { ad: 'Banyo duvarı', en: 390, boy: 219.4, duvar: [0, 183.4], taban: 183.4, goz: 120, uzak: 500, odak: .575, genis: .42 },
-    salon: { ad: 'Salon duvarı', en: 420, boy: 236.25, duvar: [0, 196.25], taban: 196.25, goz: 120, uzak: 520, odak: .5, genis: .5 },
-    mutfak: { ad: 'Mutfak tezgâh arkası', en: 280, boy: 157.5, duvar: [0, 131.5], odak: .5, genis: .5 },
-    bar: { ad: 'Bar önü', en: 450, boy: 253.1, duvar: [124, 229.1], taban: 229.1, goz: 140, uzak: 600, odak: .62, genis: .5 },
-    'bar-arka': { ad: 'Bar tezgâh arkası', en: 320, boy: 180, duvar: [0, 167], odak: .36, genis: .5 },
-    'banyo-zemin': { ad: 'Banyo zemini', en: 460, boy: 258.75, duvar: [0, 103.75], taban: 103.75, goz: 160, uzak: 500, odak: .5, genis: .5 },
-    'salon-zemin': { ad: 'Salon zemini', en: 480, boy: 270, duvar: [0, 110], taban: 110, goz: 160, uzak: 520, odak: .45, genis: .5 },
-    'teras-zemin': { ad: 'Teras zemini', en: 520, boy: 292.5, taban: 127.5, goz: 165, uzak: 540, odak: .42, genis: .5 },
-    'balkon-zemin': { ad: 'Balkon zemini', en: 420, boy: 236.25, taban: 106.25, goz: 160, uzak: 480, odak: .48, genis: .5 },
-    'mutfak-zemin': { ad: 'Mutfak zemini', en: 460, boy: 258.75, duvar: [0, 108.75], taban: 108.75, goz: 160, uzak: 500, odak: .5, genis: .5 },
-    'bar-zemin': { ad: 'Kafe zemini', en: 520, boy: 292.5, duvar: [27.5, 132.5], taban: 132.5, goz: 165, uzak: 540, boya: '#2b5f69', odak: .5, genis: .5 },
+  const YAKIN = 2.2, SC = {
+    banyo: { ad: 'Banyo duvarı', yerler: [['Lavabo', .23, .4], ['Küvet', .66, .7]], en: 390, boy: 219.4, duvar: [0, 183.4], taban: 183.4, goz: 120, uzak: 500, odak: .575, genis: .42 },
+    salon: { ad: 'Salon duvarı', yerler: [['Konsol', .4, .55], ['Koltuk', .773, .7]], en: 420, boy: 236.25, duvar: [0, 196.25], taban: 196.25, goz: 120, uzak: 520, odak: .5, genis: .5 },
+    mutfak: { ad: 'Mutfak tezgâh arkası', yerler: [['Ocak', .38, .74], ['Eviye', .7, .74]], en: 280, boy: 157.5, duvar: [0, 131.5], odak: .5, genis: .5 },
+    bar: { ad: 'Bar önü', yerler: [['Kahve makinesi', .7, .42], ['Tabureler', .36, .773]], en: 450, boy: 253.1, duvar: [124, 229.1], taban: 229.1, goz: 140, uzak: 600, odak: .62, genis: .5 },
+    'bar-arka': { ad: 'Bar tezgâh arkası', yerler: [['Raflar', .5, .24], ['Kahve makinesi', .27, .74], ['Eviye', .76, .74]], en: 320, boy: 180, duvar: [0, 167], odak: .36, genis: .5 },
+    'banyo-zemin': { ad: 'Banyo zemini', yerler: [['Lavabo', .23, .24], ['Küvet', .68, .36]], en: 460, boy: 258.75, duvar: [0, 103.75], taban: 103.75, goz: 160, uzak: 500, odak: .5, genis: .5 },
+    'salon-zemin': { ad: 'Salon zemini', yerler: [['Kanepe', .45, .26], ['Sehpa', .38, .56], ['Berjer', .773, .4]], en: 480, boy: 270, duvar: [0, 110], taban: 110, goz: 160, uzak: 520, odak: .45, genis: .5 },
+    'teras-zemin': { ad: 'Teras zemini', yerler: [['Kanepe', .36, .26], ['Sehpa', .35, .58], ['Berjer', .76, .36]], en: 520, boy: 292.5, taban: 127.5, goz: 165, uzak: 540, odak: .42, genis: .5 },
+    'balkon-zemin': { ad: 'Balkon zemini', yerler: [['Masa', .46, .36], ['Saksılar', .773, .4]], en: 420, boy: 236.25, taban: 106.25, goz: 160, uzak: 480, odak: .48, genis: .5 },
+    'mutfak-zemin': { ad: 'Mutfak zemini', yerler: [['Masa', .27, .36], ['Tezgâh', .66, .24]], en: 460, boy: 258.75, duvar: [0, 108.75], taban: 108.75, goz: 160, uzak: 500, odak: .5, genis: .5 },
+    'bar-zemin': { ad: 'Kafe zemini', yerler: [['Masa', .27, .5], ['Tabureler', .64, .32]], en: 520, boy: 292.5, duvar: [27.5, 132.5], taban: 132.5, goz: 165, uzak: 540, boya: '#2b5f69', odak: .5, genis: .5 },
     ebat: { ad: 'Ebat', en: 660, boy: 260, ust: 0, alt: 230, odak: .5, genis: .5 }
   };
   const PARLAK = { 'Sırlı': 1, Metro: 1, Mermer: .85, Desenli: .65, Terrazzo: .4, 'Ahşap': .12, 'Taş ve beton': .12 };
@@ -99,6 +100,8 @@ window.K = (() => {
     }
     return q;
   };
+  // Bir noktanın yakın plan çizimi; aynı kameranın kırpılmış, sık pikselli hâlidir ve eşya katmanının üstüne tam oturur
+  const yakin = new Map(), detay = (oda, i) => { const a = `${oda}-d${i + 1}`; let q = yakin.get(a); if (!q) { q = {}; q.ok = new Promise(r => { const im = new Image(); im.onload = () => { q.im = im; r(); }; im.onerror = r; im.src = `sahne/${a}.webp`; }); yakin.set(a, q); } return q; };
   // Görüntü tuvali kaplar; dar ekranda odak noktası ortada kalır. v: gezinme (z yakınlık, x ve y ortadan kayma, 0-1)
   function yerles(s, W, H, v) {
     let S = Math.max(W / s.en, H / s.boy), w = s.en * S, h = s.boy * S, X = Math.min(0, Math.max(W - w, W / 2 - (W / w > .62 ? s.genis : s.odak) * w)), Y = (H - h) * .7; const c = [(W / 2 - X) / w, (H / 2 - Y) / h];
@@ -184,9 +187,13 @@ void main(){float X=(gl_FragCoord.x-g.z)/g.y,Y=max((g.x-gl_FragCoord.y-g.w)/g.y,
       x.globalCompositeOperation = 'multiply'; x.drawImage(k.isik, y.X, y.Y, y.w, y.h); x.globalCompositeOperation = 'screen';
       if (duvar) { duvar.yan ||= yansima(duvar, s, k.parlak); x.globalAlpha = PARLAK[duvar.p.gor] ?? .5; x.drawImage(duvar.yan, ...yer(duvar)); }
       if (zemin) { x.globalAlpha = PARLAK[zemin.p.gor] ?? .5; altta(() => x.drawImage(k.parlak, y.X, y.Y, y.w, y.h)); }
-      x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.drawImage(k.on, y.X, y.Y, y.w, y.h);
+      x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; const im = o.nok >= 0 && y.w > W * 1.2 && yakin.get(`${o.oda}-d${o.nok + 1}`)?.im;
+      if (im) {
+        const [, a, b] = s.yerler[o.nok], w = y.w / YAKIN, h = y.h / YAKIN, X = y.X + a * y.w - w / 2, Y = y.Y + b * y.h - h / 2, r = [Math.ceil(X) + 1, Math.ceil(Y) + 1, Math.floor(w) - 3, Math.floor(h) - 3];
+        x.save(); x.beginPath(); x.rect(0, 0, W, H); x.rect(...r); x.clip('evenodd'); x.drawImage(k.on, y.X, y.Y, y.w, y.h); x.restore(); x.save(); x.beginPath(); x.rect(...r); x.clip(); x.drawImage(im, X, Y, w, h); x.restore();
+      } else x.drawImage(k.on, y.X, y.Y, y.w, y.h);
     }
     o.S = S / d; o.X = (y.X + y.w / 2) / d; o.Y = y.Y / d; o.c = y.c; return busy;
   }
-  return { P, PAT, SC, ebat, fmt, can, defPat, draw, swatch, load, mk, sahne, yerles, imgs, nokta };
+  return { P, PAT, SC, ebat, fmt, can, defPat, draw, swatch, load, mk, sahne, yerles, imgs, nokta, detay, YAKIN };
 })();
