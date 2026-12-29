@@ -13,12 +13,17 @@ Statik site, derleme adımı yok. Vercel'de **Framework Preset: Other** seçip o
 - `sahne/` – Blender katmanları: `-on` (eşyalar), `-isik` (duvar ve zemindeki ışık ve gölge), `-parlak` (sır yansıması)
 - `sahne/<ad>-d1.webp` ... – yakınlaşınca eşyaları net gösteren sık pikselli çizimler. Yerleri `karo.js` içinde `detay`, `sahneler.py` içinde `DETAY` listesindedir, ikisi aynı olmalıdır. Düğmelerin götürdüğü karolu yerler `karo.js` içindeki `yerler` listesidir, çizim gerektirmeden değişir. Üretmek için: `python blender/sahneler.py banyo 0.85 72 sahne detay`
 - `blender/sahneler.py` – sahnelerin modeli; katmanları yeniden üretir
+- `seramik/` – her ürünün kendi sayfası (`/seramik/antik-green-60x120`), ebat, görünüm, renk ve marka listeleri, `seramik/gorsel/` görselleri. Elle düzenlenmez, `araclar/` üretir.
+- `araclar/` – `sayfalar.mjs` sayfaları, `sitemap.xml` ve `robots.txt` dosyalarını yazar; `gorsel.mjs` ürün görsellerini çizer. Yeni ürün: `urunler.js` ve `karo/` dosyasına ekleyin, `node araclar/gorsel.mjs` açıkken `http://localhost:8151/araclar/gorsel.html` sayfasında `uret()` çalıştırın, sonra `node araclar/sayfalar.mjs`.
+- Stüdyo bağlantısı: `/?karo=antik-green&oda=salon&yer=zemin` o karoyla ve mekânla açılır.
 - `foto/` – csmseramik.com'daki uygulama, bar önü, Mainzu ve katalog görselleri
 - `bar|banyo|mutfak|hamam|dus.jpg` – "Hazır fikirler" kartları
 
 Sahneleri yeniden üretmek için (Python 3.13): `pip install bpy==5.3.1 pillow`, ardından `python blender/sahneler.py banyo` (`salon`, `mutfak`, `bar`, `bar-arka`, `ebat`, `banyo-zemin`, `salon-zemin`, `teras-zemin`, `balkon-zemin`, `mutfak-zemin`, `bar-zemin`). Hızlı önizleme: `python blender/sahneler.py banyo 0.3 24 <klasör>`.
 
 Yerelde çalıştırma: `python3 -m http.server`
+
+**Asıl alan adına geçerken:** `araclar/ortak.js` içindeki `SITE` adresini ve `index.html` içindeki yapılandırılmış veri adreslerini değiştirip `node araclar/sayfalar.mjs` çalıştırın, eski csmseramik.com adreslerini `vercel.json` ile yeni sayfalara yönlendirin, `sitemap.xml` adresini Google Search Console'a ekleyin.
 
 `vercel.json` önizleme sürümünü arama motorlarından gizler. Site gerçekten yayına alınırken bu dosyadaki `X-Robots-Tag` başlığını ve `index.html` başındaki Explorience demo ekranı ile altbilgideki demo satırını ve rapor bağlantısını (`rapor/` klasörüyle birlikte) kaldırın.
 

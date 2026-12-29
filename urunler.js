@@ -73,3 +73,5 @@ window.URUNLER = [
   {"id": "crayon", "ad": "Crayon Krem", "marka": "Ege Seramik", "w": 10, "h": 30, "renk": "Bej", "gor": "Sırlı", "n": 3, "c": "#b3ab9d"},
   {"id": "trendy", "ad": "Trendy Beyaz", "marka": "", "w": 10, "h": 20, "renk": "Beyaz", "gor": "Metro", "n": 3, "c": "#a1a39f"}
 ];
+/* Ürünün kendi sayfasının adı: "Verona Açık Yeşil", 10 × 30 -> verona-acik-yesil-10x30 */
+window.YOL = p => (p.ad.toLocaleLowerCase('tr').replace(/[çğıöşü]/g, c => 'cgiosu'['çğıöşü'.indexOf(c)]) + (p.sor || p.bilinmez ? '' : ` ${p.w}x${p.h}`)).replace(/\./g, '-').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
