@@ -9,13 +9,13 @@ Statik site, derleme adımı yok. Vercel'de **Framework Preset: Other** seçip o
 - `karo/` – ürün fotoğraflarından düzleştirilmiş karo yüzleri (`<id>.jpg`, `n` adet yan yana)
 - `karo.js` – karo çizimi, döşeme düzenleri, render katmanlarının birleştirilmesi
 - `app.js` – stüdyo, katalog, teklif listesi, uygulama galerisi, Mainzu, kataloglar, form
-- Stüdyoda her oda iki sahnedir: duvar (`banyo`) ve zemin (`banyo-zemin`). Zeminde karolar kuş bakışı döşenir, `karo.js` planı perspektife yatırır.
-- `sahne/` – Blender katmanları: `-on` (eşyalar), `-isik` (duvardaki ışık ve gölge), `-parlak` (sır yansıması)
+- Mekânlar `app.js` içindeki `ODA` listesindedir: banyo, salon, teras, balkon, tezgâh arkası (mutfak) ve bar önü. Duvarın ve zeminin karosu ayrı seçilir, ikisi aynı sahnede görünür. Zeminde karolar kuş bakışı döşenir, `karo.js` planı perspektife yatırır; kamera ölçüleri (`SC`) `sahneler.py` içindeki `AYAR` ile aynı olmalıdır.
+- `sahne/` – Blender katmanları: `-on` (eşyalar), `-isik` (duvar ve zemindeki ışık ve gölge), `-parlak` (sır yansıması)
 - `blender/sahneler.py` – sahnelerin modeli; katmanları yeniden üretir
 - `foto/` – csmseramik.com'daki uygulama, bar önü, Mainzu ve katalog görselleri
 - `bar|banyo|mutfak|hamam|dus.jpg` – "Hazır fikirler" kartları
 
-Sahneleri yeniden üretmek için (Python 3.13): `pip install bpy==5.3.1 pillow`, ardından `python blender/sahneler.py banyo` (`mutfak`, `bar`, `ebat`). Hızlı önizleme: `python blender/sahneler.py banyo 0.3 24 <klasör>`.
+Sahneleri yeniden üretmek için (Python 3.13): `pip install bpy==5.3.1 pillow`, ardından `python blender/sahneler.py banyo` (`salon`, `mutfak`, `bar`, `bar-arka`, `ebat`, `banyo-zemin`, `salon-zemin`, `teras-zemin`, `balkon-zemin`, `mutfak-zemin`, `bar-zemin`). Hızlı önizleme: `python blender/sahneler.py banyo 0.3 24 <klasör>`.
 
 Yerelde çalıştırma: `python3 -m http.server`
 

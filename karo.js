@@ -73,15 +73,21 @@ window.K = (() => {
   }
 
   // ---- Oda sahneleri: Blender katmanları (blender/sahneler.py). Ölçüler cm, x görüntünün ortasında 0, y yukarıdan aşağı ----
-  // en: karo düzleminde görüntü eni, ust/alt: karolu bölge, odak/genis: dar ve geniş ekranda ortada kalacak yer (0-1)
+  // en, boy: duvar düzleminde görüntü; duvar: [üst, alt] karolanan duvar; taban: zeminin duvara değdiği yer
+  // goz, uzak: kameranın yüksekliği ve duvara uzaklığı (sahneler.py AYAR ile aynı); boya: karosuz duvarın rengi
+  // odak/genis: dar ve geniş ekranda ortada kalacak yer (0-1)
   const SC = {
-    banyo: { ad: 'Banyo', en: 390, boy: 219.4, ust: 0, alt: 183.4, odak: .575, genis: .42 },
-    mutfak: { ad: 'Mutfak', en: 310, boy: 174.4, ust: 0, alt: 130, odak: .54, genis: .42 },
-    bar: { ad: 'Bar önü', en: 450, boy: 253.1, ust: 124, alt: 229.4, odak: .62, genis: .5 },
-    // Zemin sahneleri: ust duvarın dibi, goz ve uzak kameranın yüksekliği ve duvara uzaklığı (sahneler.py AYAR ile aynı)
-    'banyo-zemin': { ad: 'Banyo zemini', zemin: true, en: 460, boy: 258.75, ust: 103.75, goz: 160, uzak: 500, odak: .5, genis: .5 },
-    'mutfak-zemin': { ad: 'Mutfak zemini', zemin: true, en: 460, boy: 258.75, ust: 108.75, goz: 160, uzak: 500, odak: .5, genis: .5 },
-    'bar-zemin': { ad: 'Kafe zemini', zemin: true, en: 520, boy: 292.5, ust: 132.5, goz: 165, uzak: 540, odak: .5, genis: .5 },
+    banyo: { ad: 'Banyo duvarı', en: 390, boy: 219.4, duvar: [0, 183.4], taban: 183.4, goz: 120, uzak: 500, odak: .575, genis: .42 },
+    salon: { ad: 'Salon duvarı', en: 420, boy: 236.25, duvar: [0, 196.25], taban: 196.25, goz: 120, uzak: 520, odak: .5, genis: .5 },
+    mutfak: { ad: 'Mutfak tezgâh arkası', en: 280, boy: 157.5, duvar: [0, 131.5], odak: .5, genis: .5 },
+    bar: { ad: 'Bar önü', en: 450, boy: 253.1, duvar: [124, 229.1], taban: 229.1, goz: 140, uzak: 600, odak: .62, genis: .5 },
+    'bar-arka': { ad: 'Bar tezgâh arkası', en: 320, boy: 180, duvar: [0, 167], odak: .36, genis: .5 },
+    'banyo-zemin': { ad: 'Banyo zemini', en: 460, boy: 258.75, duvar: [0, 103.75], taban: 103.75, goz: 160, uzak: 500, odak: .5, genis: .5 },
+    'salon-zemin': { ad: 'Salon zemini', en: 480, boy: 270, duvar: [0, 110], taban: 110, goz: 160, uzak: 520, odak: .45, genis: .5 },
+    'teras-zemin': { ad: 'Teras zemini', en: 520, boy: 292.5, taban: 127.5, goz: 165, uzak: 540, odak: .42, genis: .5 },
+    'balkon-zemin': { ad: 'Balkon zemini', en: 420, boy: 236.25, taban: 106.25, goz: 160, uzak: 480, odak: .48, genis: .5 },
+    'mutfak-zemin': { ad: 'Mutfak zemini', en: 460, boy: 258.75, duvar: [0, 108.75], taban: 108.75, goz: 160, uzak: 500, odak: .5, genis: .5 },
+    'bar-zemin': { ad: 'Kafe zemini', en: 520, boy: 292.5, duvar: [27.5, 132.5], taban: 132.5, goz: 165, uzak: 540, boya: '#2b5f69', odak: .5, genis: .5 },
     ebat: { ad: 'Ebat', en: 660, boy: 260, ust: 0, alt: 230, odak: .5, genis: .5 }
   };
   const PARLAK = { 'Sırlı': 1, Metro: 1, Mermer: .85, Desenli: .65, Terrazzo: .4, 'Ahşap': .12, 'Taş ve beton': .12 };
@@ -93,23 +99,27 @@ window.K = (() => {
     }
     return q;
   };
-  // Görüntü tuvali kaplar; dar ekranda odak noktası ortada kalır
-  function yerles(s, W, H) { const S = Math.max(W / s.en, H / s.boy), w = s.en * S, h = s.boy * S; return { S, w, h, X: Math.min(0, Math.max(W - w, W / 2 - (W / w > .62 ? s.genis : s.odak) * w)), Y: (H - h) * .7 }; }
+  // Görüntü tuvali kaplar; dar ekranda odak noktası ortada kalır. v: gezinme (z yakınlık, x ve y ortadan kayma, 0-1)
+  function yerles(s, W, H, v) {
+    let S = Math.max(W / s.en, H / s.boy), w = s.en * S, h = s.boy * S, X = Math.min(0, Math.max(W - w, W / 2 - (W / w > .62 ? s.genis : s.odak) * w)), Y = (H - h) * .7; const c = [(W / 2 - X) / w, (H / 2 - Y) / h];
+    if (v) { S *= v.z; w *= v.z; h *= v.z; X = Math.min(0, Math.max(W - w, W / 2 - (c[0] + v.x) * w)); Y = Math.min(0, Math.max(H - h, H / 2 - (c[1] + v.y) * h)); v.x = (W / 2 - X) / w - c[0]; v.y = (H / 2 - Y) / h - c[1]; }
+    return { S, w, h, X, Y, c };
+  }
   // Her karo milimetrik farklı açıyla durur: yansıma karodan karoya kırılır
-  function yansima(o, im, W, H, y) {
-    const k = .6, c = mk(W * k, H * k), x = c.getContext('2d'), p = o.p, a = im.naturalWidth / SC[o.oda].en, r = rng(41), m = p.w >= 45 ? 1.2 : 7;
-    x.setTransform(y.S * k, 0, 0, y.S * k, (y.X + y.w / 2) * k, y.Y * k);
-    for (const q of o.list) {
-      const dx = (r() - .5) * m, dy = (r() - .5) * m * 1.4, eg = Math.abs(Math.sin(2 * q.r)) > .5, yan = Math.abs(Math.sin(q.r)) > .9, w = eg ? (p.w + p.h) * Math.SQRT1_2 : yan ? p.h : p.w, h = eg ? w : yan ? p.w : p.h, X = q.x - w / 2, Y = q.y - h / 2;
-      x.globalAlpha = .72 + r() * .28; if (eg) { x.save(); x.translate(q.x, q.y); x.rotate(q.r); x.beginPath(); x.rect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore(); x.save(); x.clip(); }
-      x.drawImage(im, (X + dx + SC[o.oda].en / 2) * a, (Y + dy) * a, w * a, h * a, X, Y, w, h); if (eg) x.restore();
+  function yansima(q, s, im) {
+    const { p, Q } = q, k = q.PS * .6, c = mk(Q.w * k, Q.h * k), x = c.getContext('2d'), a = im.naturalWidth / s.en, r = rng(41), m = p.w >= 45 ? 1.2 : 7;
+    x.setTransform(k, 0, 0, k, -Q.x * k, -Q.y * k);
+    for (const t of q.list) {
+      const dx = (r() - .5) * m, dy = (r() - .5) * m * 1.4, eg = Math.abs(Math.sin(2 * t.r)) > .5, yan = Math.abs(Math.sin(t.r)) > .9, w = eg ? (p.w + p.h) * Math.SQRT1_2 : yan ? p.h : p.w, h = eg ? w : yan ? p.w : p.h, X = t.x - w / 2, Y = t.y - h / 2;
+      x.globalAlpha = .72 + r() * .28; if (eg) { x.save(); x.translate(t.x, t.y); x.rotate(t.r); x.beginPath(); x.rect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore(); x.save(); x.clip(); }
+      x.drawImage(im, (X + dx + s.en / 2) * a, (Y + dy) * a, w * a, h * a, X, Y, w, h); if (eg) x.restore();
     }
     return c;
   }
   // ---- Zemin perspektifi: karolar kuş bakışı bir plana döşenir, plan yere yatırılır ----
   // Kamera eğik değil, kaydırılmış: her ekran satırı zeminde tek bir uzaklığa denk gelir
-  const derin = s => s.uzak - s.goz * s.uzak / (s.boy - s.ust + s.goz);
-  const yere = (s, X, Y) => { const d = s.goz * s.uzak / (Y - s.ust + s.goz); return [X * d / s.uzak, s.uzak - d]; };
+  const derin = s => s.uzak - s.goz * s.uzak / (s.boy - s.taban + s.goz);
+  const yere = (s, X, Y) => { const d = s.goz * s.uzak / (Y - s.taban + s.goz); return [X * d / s.uzak, s.uzak - d]; };
   let gl = null;
   function glKur() {
     const c = mk(4, 4), g = c.getContext('webgl2', { alpha: false, antialias: false }); if (!g) return { yok: true };
@@ -126,44 +136,57 @@ void main(){float X=(gl_FragCoord.x-g.z)/g.y,Y=max((g.x-gl_FragCoord.y-g.w)/g.y,
     if (e) g.texParameterf(g.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(16, g.getParameter(e.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
     return { c, g, enb: g.getParameter(g.MAX_TEXTURE_SIZE), u: n => g.getUniformLocation(pr, n) };
   }
-  function yatir(x, plan, s, y, W, H, Q) {
+  function yatir(x, q, s, y, W, H) {
+    const plan = q.plan, Q = q.Q;
     gl ||= glKur();
     if (!gl.yok) {
       const { c, g, u } = gl; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } g.viewport(0, 0, W, H);
-      g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, plan); g.generateMipmap(g.TEXTURE_2D);
-      g.uniform4f(u('g'), H, y.S, y.X + y.w / 2, y.Y); g.uniform4f(u('k'), s.ust, s.goz, s.uzak, 0); g.uniform2f(u('q'), Q.w, Q.h); g.drawArrays(g.TRIANGLES, 0, 3);
+      if (gl.no !== q.no) { gl.no = q.no; g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, plan); g.generateMipmap(g.TEXTURE_2D); } // gezinirken plan aynı kalır
+      g.uniform4f(u('g'), H, y.S, y.X + y.w / 2, y.Y); g.uniform4f(u('k'), s.taban, s.goz, s.uzak, 0); g.uniform2f(u('q'), Q.w, Q.h); g.drawArrays(g.TRIANGLES, 0, 3);
       if (!g.isContextLost()) { x.drawImage(c, 0, 0); return; }
       gl = null;
     }
     // WebGL yoksa satır satır
     const a = plan.width / Q.w, ox = y.X + y.w / 2;
-    for (let r = Math.max(0, Math.floor(y.Y + s.ust * y.S)); r < H; r++) {
-      const Y = Math.max(s.ust, (r - y.Y) / y.S), [, f] = yere(s, 0, Y), [, f2] = yere(s, 0, Y + 1 / y.S), sy = Math.min(plan.height - 1, f * a), k = s.uzak / (s.uzak - f) * y.S;
+    for (let r = Math.max(0, Math.floor(y.Y + s.taban * y.S)); r < H; r++) {
+      const Y = Math.max(s.taban, (r - y.Y) / y.S), [, f] = yere(s, 0, Y), [, f2] = yere(s, 0, Y + 1 / y.S), sy = Math.min(plan.height - 1, f * a), k = s.uzak / (s.uzak - f) * y.S;
       x.drawImage(plan, 0, sy, plan.width, Math.max(1, Math.min(plan.height - sy, (f2 - f) * a)), ox - Q.w / 2 * k, r, Q.w * k, 1);
     }
   }
-  // Tuvaldeki noktanın (CSS pikseli) karo düzlemindeki yeri
-  function nokta(o, px, py) { const s = SC[o.oda], X = (px - o.X) / o.S, Y = (py - o.Y) / o.S; return s.zemin ? Y > s.ust ? yere(s, X, Y) : null : [X, Y]; }
+  // Tuvaldeki noktanın (CSS pikseli) hangi yüzeyde, nerede olduğu
+  function nokta(o, px, py) {
+    const s = SC[o.oda], X = (px - o.X) / o.S, Y = (py - o.Y) / o.S;
+    if (s.taban && Y > s.taban) { const [x, y] = yere(s, X, Y); return { yuz: 'zemin', x, y }; }
+    return s.duvar && Y >= s.duvar[0] && Y <= s.duvar[1] ? { yuz: 'duvar', x: X, y: Y } : null;
+  }
 
-  function draw(cv, o) { // o: {oda,p,pat,derz,over,t,org,prev}; duvar ayrı tuvalde döşenir, sonra ışıkla birleşir
-    const b = o.box || cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), W = Math.round(b.width * d), H = Math.round(b.height * d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    const s = SC[o.oda], y = yerles(s, W, H), S = y.S, Q = s.zemin ? { x: -s.en / 2, y: 0, w: s.en, h: derin(s) } : { x: -s.en / 2, y: s.ust, w: s.en, h: s.alt - s.ust }, x = cv.getContext('2d'), k = sahne(o.oda);
+  let planNo = 0;
+  // Bir yüzeyi kuş bakışı kendi tuvaline döşer
+  function dose(q, k, s, S, d, enb, o) {
+    const Z = k === 'zemin', Q = q.Q ||= Z ? { x: -s.en / 2, y: 0, w: s.en, h: derin(s) } : { x: -s.en / 2, y: s.duvar[0], w: s.en, h: s.duvar[1] - s.duvar[0] };
     // Zemin planı öne gelen karolar net kalsın diye ekrandan sık çizilir
-    const PS = s.zemin ? Math.min(S * 1.7, (b.width > 900 ? 3000 : 2048) / Q.w) : S, DW = s.zemin ? Math.round(Q.w * PS) : W, DH = s.zemin ? Math.round(Q.h * PS) : H;
-    if (!o.list) o.list = layout(o.p, o.pat, Q, s.zemin ? .4 : Math.max(.28, 1.1 * d / S));
-    if (!o.duvar || o.duvar.width !== DW || o.duvar.height !== DH) o.duvar = mk(DW, DH);
-    const u = o.duvar.getContext('2d'); u.setTransform(1, 0, 0, 1, 0, 0);
-    if (o.prev && o.t != null) u.drawImage(o.prev, 0, 0, DW, DH); else { u.fillStyle = o.derz; u.fillRect(0, 0, DW, DH); }
-    if (s.zemin) u.setTransform(PS, 0, 0, PS, DW / 2, 0); else u.setTransform(S, 0, 0, S, y.X + y.w / 2, y.Y);
-    u.imageSmoothingQuality = 'high'; const busy = lay(u, o.list, PS, i => o.over && o.over.has(i) ? P[o.over.get(i)] : o.p, o.t, o.org || [s.zemin ? 0 : (W / 2 - y.X - y.w / 2) / S, Q.y + Q.h / 2]);
-    x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.imageSmoothingQuality = 'high'; if (s.zemin) yatir(x, o.duvar, s, y, W, H, Q); else x.drawImage(o.duvar, 0, 0);
+    const PS = Math.min(Z ? S * 1.7 : S, enb / Q.w), can = o.t != null && o.yuzey === k; if (q.plan && !can && (o.hizli || Math.abs(q.PS / PS - 1) < .004)) return false;
+    const W = Math.round(Q.w * PS), H = Math.round(Q.h * PS); q.list ||= layout(q.p, q.pat, Q, Z ? .4 : Math.max(.28, 1.1 * d / S)); if (!q.plan || q.plan.width !== W || q.plan.height !== H) q.plan = mk(W, H);
+    if (q.PS !== PS) q.yan = null; q.PS = PS; q.no = ++planNo;
+    const u = q.plan.getContext('2d'); u.setTransform(1, 0, 0, 1, 0, 0); if (can && o.prev) u.drawImage(o.prev, 0, 0, W, H); else { u.fillStyle = q.derz; u.fillRect(0, 0, W, H); }
+    u.setTransform(PS, 0, 0, PS, -Q.x * PS, -Q.y * PS); u.imageSmoothingQuality = 'high';
+    return lay(u, q.list, PS, i => q.over?.has(i) ? P[q.over.get(i)] : q.p, can ? o.t : null, o.org || [0, Q.y + Q.h / 2]);
+  }
+  // o: {oda, yuz: {zemin, duvar}, yuzey, t, org, prev, bak, hizli}; yüz: {p, pat, derz, over} veya boyalı duvar için null
+  function draw(cv, o) {
+    const b = o.box || cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), W = Math.round(b.width * d), H = Math.round(b.height * d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const s = SC[o.oda], y = yerles(s, W, H, o.bak), S = y.S, x = cv.getContext('2d'), k = sahne(o.oda), enb = b.width > 900 ? 3000 : 2048, { duvar, zemin } = o.yuz, yer = q => [y.X + (q.Q.x + s.en / 2) * S, y.Y + q.Q.y * S, q.Q.w * S, q.Q.h * S]; let busy = false;
+    if (duvar) busy = dose(duvar, 'duvar', s, S, d, enb, o); if (zemin) busy = dose(zemin, 'zemin', s, S, d, enb, o) || busy;
+    const altta = f => { x.save(); x.beginPath(); x.rect(0, y.Y + s.taban * S, W, H); x.clip(); f(); x.restore(); };
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.imageSmoothingQuality = 'high'; x.fillStyle = s.boya || '#ebe6dc'; x.fillRect(0, 0, W, H);
+    if (duvar) x.drawImage(duvar.plan, ...yer(duvar)); if (zemin) altta(() => yatir(x, zemin, s, y, W, H));
     if (k.hazir) {
-      const g = PARLAK[o.p.gor] ?? .5; if (!s.zemin && (!o.yan || o.yanW !== W || o.yanH !== H)) { o.yan = yansima(o, k.parlak, W, H, y); o.yanW = W; o.yanH = H; }
-      x.globalCompositeOperation = 'multiply'; x.drawImage(k.isik, y.X, y.Y, y.w, y.h);
-      x.globalCompositeOperation = 'screen'; x.globalAlpha = g; if (s.zemin) x.drawImage(k.parlak, y.X, y.Y, y.w, y.h); else x.drawImage(o.yan, 0, 0, W, H); x.globalAlpha = 1;
-      x.globalCompositeOperation = 'source-over'; x.drawImage(k.on, y.X, y.Y, y.w, y.h);
+      x.globalCompositeOperation = 'multiply'; x.drawImage(k.isik, y.X, y.Y, y.w, y.h); x.globalCompositeOperation = 'screen';
+      if (duvar) { duvar.yan ||= yansima(duvar, s, k.parlak); x.globalAlpha = PARLAK[duvar.p.gor] ?? .5; x.drawImage(duvar.yan, ...yer(duvar)); }
+      if (zemin) { x.globalAlpha = PARLAK[zemin.p.gor] ?? .5; altta(() => x.drawImage(k.parlak, y.X, y.Y, y.w, y.h)); }
+      x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.drawImage(k.on, y.X, y.Y, y.w, y.h);
     }
-    o.S = S / d; o.X = (y.X + y.w / 2) / d; o.Y = y.Y / d; o.Q = Q; return busy;
+    o.S = S / d; o.X = (y.X + y.w / 2) / d; o.Y = y.Y / d; o.c = y.c; return busy;
   }
   return { P, PAT, SC, ebat, fmt, can, defPat, draw, swatch, load, mk, sahne, yerles, imgs, nokta };
 })();
