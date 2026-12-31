@@ -1,14 +1,21 @@
 {
-  const { P, PAT, SC, ebat, fmt, can, defPat, draw, swatch, load, sahne } = K, $ = i => document.getElementById(i), TEL = '905373970768';
+  const { P, PAT, SC, BOL, ebat, fmt, can, defPat, draw, swatch, load, sahne } = K, $ = i => document.getElementById(i), TEL = '905373970768';
   const wa = t => `https://wa.me/${TEL}?text=${encodeURIComponent(t)}`;
   const ic = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-  // Mekânlar ve içinde ayrı ayrı karolanan yerler; ilk yer mekân açılınca seçilir
-  const Z = 'Zemin', ODA = {
-    banyo: { ad: 'Banyo', ic: 'bathtub', yer: { zemin: Z, duvar: 'Duvar' } }, salon: { ad: 'Salon', ic: 'koltuk', yer: { zemin: Z, duvar: 'Duvar' } }, teras: { ad: 'Teras', ic: 'gunes', yer: { zemin: Z } },
-    balkon: { ad: 'Balkon', ic: 'balkon', yer: { zemin: Z } }, mutfak: { ad: 'Tezgâh arkası', ic: 'cooking-pot', yer: { tezgah: 'Tezgâh arkası', zemin: Z } }, bar: { ad: 'Bar önü', ic: 'coffee', yer: { bar: 'Bar önü', arka: 'Tezgâh arkası', zemin: Z } } };
-  const zem = () => st.yer === 'zemin', yuz = () => zem() ? 'zemin' : 'duvar', sah = (oda = st.oda, yer = st.yer) => yer === 'zemin' ? oda + '-zemin' : yer === 'arka' ? 'bar-arka' : oda, dik = oda => Object.keys(ODA[oda].yer).find(k => k !== 'zemin');
-  // Sahnede görünen öteki yüzey: zemine bakarken duvar, duvara bakarken zemin
-  const oteki = () => { const s = SC[sah()]; return zem() ? s.duvar && dik(st.oda) : s.taban && 'zemin'; };
+  // Mekânlar ve içinde ayrı ayrı karolanan yerler; ilk yer mekân açılınca seçilir. Bölümlerin (duş içi, şömine...) ölçüsü karo.js BOL'da
+  const Z = 'Zemin', bol = (...k) => Object.fromEntries(k.map(k => [k, BOL[k].ad])), ODA = {
+    banyo: { ad: 'Banyo', ic: 'bathtub', yer: { zemin: Z, duvar: 'Duvar', ...bol('dus', 'dusz', 'kuvet') } }, salon: { ad: 'Salon', ic: 'koltuk', yer: { zemin: Z, duvar: 'Duvar', ...bol('somine', 'sominez', 'tv', 'hali') } }, teras: { ad: 'Teras', ic: 'gunes', yer: { zemin: Z, ...bol('barbeku', 'oturma'), parapet: 'Parapet' } },
+    balkon: { ad: 'Balkon', ic: 'balkon', yer: { zemin: Z, ...bol('masab'), korkuluk: 'Korkuluk altı' } }, mutfak: { ad: 'Tezgâh arkası', ic: 'cooking-pot', yer: { tezgah: 'Tezgâh arkası', ...bol('ocak', 'eviye'), zemin: Z, ...bol('masam') } }, bar: { ad: 'Bar önü', ic: 'coffee', yer: { bar: 'Bar önü', arka: 'Tezgâh arkası', ...bol('eviyeb'), zemin: Z, ...bol('tabure') } } };
+  // Bakılan sahnenin duvarı; sah: bir yerin en iyi göründüğü sahne; st.v: şu an bakılan sahne
+  const ANAD = { banyo: 'duvar', salon: 'duvar', mutfak: 'tezgah', bar: 'bar', teras: 'parapet', balkon: 'korkuluk', 'bar-arka': 'arka' }, anad = v => ANAD[v.replace('-zemin', '')];
+  const sah = (oda, yer) => BOL[yer]?.bak || (yer === 'zemin' || !SC[oda] ? oda + '-zemin' : oda), dik = oda => ANAD[oda], bolum1 = k => BOL[k] && k !== 'arka';
+  const zem = () => BOL[st.yer] ? BOL[st.yer].y === 'zemin' : st.yer === 'zemin';
+  // Kendi karosu seçilmemiş bölüm ana yüzeyine uyar
+  const uyar1 = k => bolum1(k) && st.s[k].p == null, coz = k => uyar1(k) ? st.s[BOL[k].ana] : st.s[k];
+  // Yüzeyin çizimdeki adı
+  const cizAd = k => { const s = SC[st.v]; if (uyar1(k) && !BOL[k].der) k = BOL[k].ana; return k === 'zemin' ? k : k === anad(st.v) && s.duvar ? 'duvar' : k; }, yuz = () => cizAd(st.yer), asil = k => k === 'duvar' ? anad(st.v) : k;
+  // Sahnede görünen öteki ana yüzey: zemine bakarken duvar, duvara bakarken zemin
+  const oteki = () => { const s = SC[st.v]; return bolum1(st.yer) ? null : zem() ? s.duvar && anad(st.v) : s.taban && 'zemin'; };
   // Döşeme şekillerinin küçük krokileri
   const kro = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.8"><path d="${d}"/></svg>`;
   const KRO = { duz: 'M2 3h20v18H2zM2 9h20M2 15h20M12 3v18', kaydir: 'M2 3h20v18H2zM2 9h20M2 15h20M12 3v6M7 9v6M17 9v6M12 15v6', dik: 'M3 2h18v20H3zM9 2v20M15 2v20M3 12h18', dikkay: 'M3 2h18v20H3zM9 2v20M15 2v20M3 12h6M9 7h6M9 17h6M15 12h6', balik: 'M2 9l10-7 10 7M2 16l10-7 10 7M2 23l10-7 10 7M12 2v21' };
@@ -20,16 +27,20 @@
   // Müşteriler en çok zemin için bakıyor: site zeminle ve zemine uygun bir karoyla açılır
   // Her yüzeyin karosu, döşemesi, derzi ve karışımı ayrı tutulur; p -1 ise duvar boyalıdır
   const kr = slug => P.findIndex(p => p.slug === slug), yz = (slug, pat, derz = 'Beyaz') => ({ p: kr(slug), pat, derz, ov: new Map() });
-  let st = { oda: 'banyo', yer: 'zemin', fir: 1, s: { zemin: yz('antik-green', 'dik'), duvar: yz('', 'dik'), tezgah: yz('trendy', 'kaydir', 'Gri'), bar: yz('duz-yesil', 'dik'), arka: yz('aqua', 'dik') } }, list = [];
-  for (const k of ['p', 'pat', 'derz', 'ov']) Object.defineProperty(st, k, { get() { return st.s[st.yer][k]; }, set(v) { st.s[st.yer][k] = v; } });
+  let st = { oda: 'banyo', yer: 'zemin', v: 'banyo-zemin', fir: 1, s: { zemin: yz('antik-green', 'dik'), duvar: yz('', 'dik'), tezgah: yz('trendy', 'kaydir', 'Gri'), bar: yz('duz-yesil', 'dik'), arka: yz('aqua', 'dik'), parapet: yz('', 'dik'), korkuluk: yz('', 'dik') } }, list = [];
+  for (const k in BOL) st.s[k] ||= { p: null, pat: 'dik', derz: 'Beyaz', ov: new Map() };
+  Object.assign(st.s, { dus: yz('verona-yesil', 'dik'), somine: yz('antik-green', 'dik'), barbeku: yz('aqua', 'dik') });
+  // Bölüm ana yüzeyine uyarken değiştirilirse kendi kopyasıyla ayrılır
+  const ayir = () => { if (uyar1(st.yer)) Object.assign(st.s[st.yer], coz(st.yer), { ov: new Map() }); };
+  for (const k of ['p', 'pat', 'derz', 'ov']) Object.defineProperty(st, k, { get() { return coz(st.yer)[k]; }, set(v) { ayir(); st.s[st.yer][k] = v; } });
   try { list = (JSON.parse(localStorage.getItem('csm-liste-2')) || []).filter(q => P[q.id]); } catch { }
 
   /* ---- Stüdyo ---- */
   const cv = $('cv'); let o = null, raf = 0, sekme = null, renk = '', boy = '', bk = { z: 1, x: 0, y: 0 };
-  const yuzler = () => { const s = SC[sah()], y = k => { const q = st.s[k]; return q.p < 0 ? null : { p: P[q.p], pat: q.pat, derz: DERZ[q.derz], over: q.ov }; }, r = {}; if (s.taban) r.zemin = y('zemin'); if (s.duvar) r.duvar = y(zem() ? dik(st.oda) : st.yer); return r; };
+  const yuzler = () => { const s = SC[st.v], y = k => { const q = coz(k); return q.p < 0 ? null : { p: P[q.p], pat: q.pat, derz: DERZ[q.derz], over: q.ov }; }, r = {}; if (s.taban) r.zemin = y('zemin'); if (s.duvar) r.duvar = y(anad(st.v)); for (const k of s.bol) if (!uyar1(k) || BOL[k].der) r[k] = y(k); return r; };
   let sira = 0;
   async function paint(anim, org) {
-    const no = ++sira, ad = sah(), yeni = yuzler(), gerek = new Set(); for (const q of Object.values(yeni)) if (q) { gerek.add(q.p); q.over.forEach(i => gerek.add(P[i])); }
+    const no = ++sira, ad = st.v, yeni = yuzler(), gerek = new Set(); for (const q of Object.values(yeni)) if (q) { gerek.add(q.p); q.over.forEach(i => gerek.add(P[i])); }
     await Promise.all([sahne(ad).ok, ...[...gerek].map(load)]); if (no !== sira) return;
     cancelAnimationFrame(raf); raf = 0; const once = o, ayni = once && once.oda === ad, Y = yuz();
     // Sahne değişirse eski görüntü yumuşakça silinir
@@ -52,25 +63,33 @@
   // px, py noktası ekranda yerinde kalır
   function yak(z, px, py) { if (!o) return; const s = SC[o.oda], b = cv.getBoundingClientRect(), z0 = bk.z; z = Math.min(ENZ, Math.max(1, z)); px ??= b.width / 2; py ??= b.height / 2; const S = o.S * z / z0, fx = (px - o.X) / (s.en * o.S) + .5, fy = (py - o.Y) / (s.boy * o.S); bk.z = z; bk.x = fx - (px - b.width / 2) / (s.en * S) - o.c[0]; bk.y = fy - (py - b.height / 2) / (s.boy * S) - o.c[1]; o.X = px - (fx - .5) * s.en * S; o.Y = py - fy * s.boy * S; o.S = S; gezCiz(); }
   function yakYumusak(k) { cancelAnimationFrame(zR); const a = bk.z, h = Math.min(ENZ, Math.max(1, a * k)); if (calm.matches) return yak(h); const t0 = performance.now(), f = n => { const t = Math.min(1, Math.max(0, n - t0) / 280); yak(a + (h - a) * (1 - (1 - t) ** 3)); if (t < 1) zR = requestAnimationFrame(f); }; zR = requestAnimationFrame(f); }
-  // Karonun iyi göründüğü yerler: ocak arkası, küvet önü... Düğmesine dokununca oraya gidilir
   function git(x, y, z = Math.max(bk.z, K.YAKIN)) {
     if (!o) return; cancelAnimationFrame(zR); $('ipucu').classList.add('yok'); const a = [bk.z, o.c[0] + bk.x, o.c[1] + bk.y], c = o.c, yer = t => { bk.z = a[0] + (z - a[0]) * t; bk.x = a[1] + (x - a[1]) * t - c[0]; bk.y = a[2] + (y - a[2]) * t - c[1]; gezCiz(); };
     if (calm.matches) return yer(1); const t0 = performance.now(), f = n => { const t = Math.min(1, Math.max(0, n - t0) / 700); yer(t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2); if (t < 1) zR = requestAnimationFrame(f); }; zR = requestAnimationFrame(f);
   }
   // Yakınlaşınca bakılan yerin sık pikselli çizimi yüklenir
   function enYakin() { const s = SC[o.oda], y = s.detay; if (bk.z < 1.25) { o.nok = -1; return; } const u = q => Math.hypot(q[0] - o.c[0] - bk.x, (q[1] - o.c[1] - bk.y) * .56), i = o.c ? y.reduce((a, q, i) => u(q) < u(y[a]) ? i : a, 0) : -1; o.nok = i; if (i < 0) return; const n = o, d = K.detay(o.oda, i); if (!d.im) d.ok.then(() => { if (o === n && o.nok === i && !raf) ciz(); }); }
-  function nokKur() { if ($('nok').dataset.o === o.oda) return; $('nok').dataset.o = o.oda; $('nok').innerHTML = SC[o.oda].yerler.map((q, i) => `<button type="button" data-i="${i}" aria-label="${q[0]}, yakından bak"><i></i>${q[0]}</button>`).join(''); }
-  // Düğmeler sahneyle birlikte kayar; kadraj dışında kalan kenarda bekler, öteki düğmelerin altına girmez
+  const merkez = k => { const y = SC[o.oda].yerler[k]; if (y) return y; const p = K.cevre(o.oda, k), m = i => { const l = p.map(q => Math.max(.02, Math.min(.98, q[i]))); return (Math.min(...l) + Math.max(...l)) / 2; }; return [m(0), m(1)]; };
+  function nokKur() {
+    if ($('nok').dataset.o === o.oda) return; $('nok').dataset.o = o.oda; const s = SC[o.oda], l = [...s.bol, ...Object.keys(s.yerler)].filter(k => ODA[st.oda].yer[asil(k)]);
+    $('nok').innerHTML = l.map(k => { const ad = ODA[st.oda].yer[asil(k)]; return `<button type="button" data-k="${k}" aria-label="${ad}, buranın karosunu seçin"><i></i>${ad}</button>`; }).join('');
+  }
+  // Seçilen bölümün sınırı kısa süre parlar
+  function parlat() { const e = $('cer'), k = BOL[st.yer] && SC[st.v].bol.includes(st.yer) ? st.yer : yuz(); e.dataset.k = k; e.classList.remove('var'); void e.getBoundingClientRect(); e.classList.add('var'); if (o) nokYer(); }
+  // Bölüm kadraja sığacak kadar yaklaşılır
+  function bolGit(k) { if (!o) return; const s = SC[o.oda], b = cv.getBoundingClientRect(), p = K.cevre(o.oda, k).map(q => q.map(v => Math.max(0, Math.min(1, v)))), a = i => Math.max(...p.map(q => q[i])) - Math.min(...p.map(q => q[i])), S = o.S / bk.z, [x, y] = merkez(k); const en = .8 * b.width / (a(0) * s.en * S), by = .8 * b.height / (a(1) * s.boy * S); git(x, y, Math.max(1.12, Math.min(2.3, en, Math.max(by, 1.7)))); }
+  // Düğmeler sahneyle birlikte kayar; kadraj dışında kalan gizlenir, öteki düğmelerin altına girmez
   function nokYer() {
     const s = SC[o.oda], k = cv.getBoundingClientRect(), dolu = ['yer', 'now', 'gezin', 'tumu'].map($).concat(document.querySelector('.arac')).filter(e => !e.hidden).map(e => { const r = e.getBoundingClientRect(); return [r.left - k.left, r.top - k.top, r.right - k.left, r.bottom - k.top]; });
+    if ($('cer').classList.contains('var')) $('cer').firstElementChild.setAttribute('points', K.cevre(o.oda, $('cer').dataset.k).map(([x, y]) => `${(o.X + (x - .5) * s.en * o.S).toFixed(1)},${(o.Y + y * s.boy * o.S).toFixed(1)}`).join(' '));
     [...$('nok').children].forEach((b, i) => {
-      const q = s.yerler[i], w = b.offsetWidth / 2 + 8, h = 26; let x = o.X + (q[1] - .5) * s.en * o.S, y = o.Y + q[2] * s.boy * o.S; const orta = bk.z > 1.6 && Math.hypot(x - k.width / 2, y - k.height / 2) < Math.min(k.width, k.height) * .3;
+      const q = merkez(b.dataset.k), w = b.offsetWidth / 2 + 8, h = 26; let x = o.X + (q[0] - .5) * s.en * o.S, y = o.Y + q[1] * s.boy * o.S; const orta = asil(b.dataset.k) === st.yer || x < 14 || x > k.width - 14 || y < 0 || y > k.height;
       x = Math.max(w, Math.min(k.width - w, x)); y = Math.max(h, Math.min(k.height - h, y));
       for (let t = 0; t < 3; t++) for (const r of dolu) if (x + w > r[0] && x - w < r[2] && y + h > r[1] && y - h < r[3]) y = (r[1] + r[3]) / 2 < k.height / 2 ? r[3] + h : r[1] - h;
-      b.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; b.classList.toggle('orda', orta); b.tabIndex = orta ? -1 : 0; dolu.push([x - w, y - h, x + w, y + h]);
+      b.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; b.classList.toggle('orda', orta); b.tabIndex = orta ? -1 : 0; if (!orta) dolu.push([x - w, y - h, x + w, y + h]);
     });
   }
-  $('nok').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const q = SC[o.oda].yerler[b.dataset.i]; git(q[1], q[2], K.YAKIN); } }); $('tumu').addEventListener('click', () => { git(o.c[0], o.c[1], 1); $('yakin').focus({ preventScroll: true }); });
+  $('nok').addEventListener('click', e => { const b = e.target.closest('button'); if (b) yerSec(asil(b.dataset.k), st.oda, true); }); $('tumu').addEventListener('click', () => { git(o.c[0], o.c[1], 1); $('yakin').focus({ preventScroll: true }); });
   $('yakin').addEventListener('click', () => yakYumusak(1.4)); $('uzak').addEventListener('click', () => yakYumusak(1 / 1.4));
   $('gezin').addEventListener('keydown', e => { const y = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key]; if (y) { e.preventDefault(); kay(...y); } });
   cv.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); const b = cv.getBoundingClientRect(); yak(bk.z * Math.exp(-e.deltaY * .004), e.clientX - b.left, e.clientY - b.top); }, { passive: false });
@@ -88,11 +107,12 @@
   let fircaIcin = -1;
   function sync() {
     const p = P[st.p]; if (!can(p, st.pat)) st.pat = defPat(p);
-    const ot = oteki(), oq = ot && st.s[ot], op = oq && P[oq.p], oad = ot && ODA[st.oda].yer[ot];
-    $('now').innerHTML = `<small>${ebat(p)}</small>${p.ad}${p.marka ? `<span>${p.marka}</span>` : ''}${ot ? `<div class="ote"><button type="button" data-ote>${oad}: <b>${op ? op.ad : 'boyalı, karo seçin'}</b></button>${op && zem() ? `<button type="button" data-boya aria-label="${oad} karosunu kaldır" title="Karoyu kaldır">${ic('x')}</button>` : ''}</div>` : ''}`; cv.setAttribute('aria-label', `${SC[sah()].ad}: ${ebat(p)} ${p.ad}, ${PAT[st.pat]} döşeme, ${st.derz} derz`);
+    const ot = oteki(), oq = ot && st.s[ot], op = oq && P[oq.p], ad = ODA[st.oda].yer, oad = ot && ad[ot], bl = bolum1(st.yer), an = bl && ad[BOL[st.yer].ana];
+    const alt = ot ? `<button type="button" data-ote>${oad}: <b>${op ? op.ad : 'boyalı, karo seçin'}</b></button>${op && zem() ? `<button type="button" data-boya aria-label="${oad} karosunu kaldır" title="Karoyu kaldır">${ic('x')}</button>` : ''}` : bl ? uyar1(st.yer) ? `<span>${an} ile aynı. Karo seçin, yalnız burası değişsin.</span>` : `<button type="button" data-ayni><b>${an} ile aynı yap</b></button>` : '';
+    $('now').innerHTML = `<small>${bl ? ad[st.yer] + ', ' : ''}${ebat(p)}</small>${p.ad}${p.marka ? `<span>${p.marka}</span>` : ''}${alt ? `<div class="ote">${alt}</div>` : ''}`; cv.setAttribute('aria-label', `${SC[st.v].ad}, ${ad[st.yer]}: ${ebat(p)} ${p.ad}, ${PAT[st.pat]} döşeme, ${st.derz} derz`);
     $('v-karo').textContent = `${p.bilinmez ? '' : `${fmt(p.w)} × ${fmt(p.h)}, `}${p.ad}`; $('v-dos').textContent = PAT[st.pat]; $('v-derz').textContent = st.derz;
-    for (const k of ['sw', 'sw2']) press($(k), b => +b.dataset.i === st.p); press($('oda'), b => b.dataset.k === st.oda); if ($('yer').dataset.o !== st.oda) { const y = ODA[st.oda].yer; $('yer').dataset.o = st.oda; $('yer').hidden = Object.keys(y).length < 2; $('yer').innerHTML = Object.entries(y).map(([k, v]) => `<button type="button" data-k="${k}">${ic(k === 'zemin' ? k : 'duvar')}${v}</button>`).join(''); } press($('yer'), b => b.dataset.k === st.yer);
-    $('fiy').textContent = zem() ? 'Bu zeminin fiyatını sor' : 'Bu duvarın fiyatını sor'; $('enl').textContent = zem() ? 'Zemin eni (metre)' : 'Duvar eni (metre)'; $('boyl').textContent = zem() ? 'Zemin boyu (metre)' : 'Duvar yüksekliği (metre)'; press($('pat'), b => b.dataset.k === st.pat); press($('derz'), b => b.dataset.k === st.derz); press($('fireb'), b => b.dataset.v === $('fire').value);
+    for (const k of ['sw', 'sw2']) press($(k), b => +b.dataset.i === st.p); press($('oda'), b => b.dataset.k === st.oda); if ($('yer').dataset.o !== st.oda) { const y = ODA[st.oda].yer; $('yer').dataset.o = st.oda; $('yer').hidden = Object.keys(y).length < 2; $('yer').innerHTML = Object.entries(y).map(([k, v]) => `<button type="button" data-k="${k}">${ic((BOL[k]?.y || k) === 'zemin' ? 'zemin' : 'duvar')}${v}</button>`).join(''); } press($('yer'), b => b.dataset.k === st.yer); { const y = $('yer'), b = y.querySelector('[aria-pressed=true]'); if (b) y.scrollTo({ left: b.offsetLeft - (y.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? 'auto' : 'smooth' }); }
+    $('fiy').textContent = bolum1(st.yer) ? 'Bu karonun fiyatını sor' : zem() ? 'Bu zeminin fiyatını sor' : 'Bu duvarın fiyatını sor'; $('enl').textContent = zem() ? 'Zemin eni (metre)' : 'Duvar eni (metre)'; $('boyl').textContent = zem() ? 'Zemin boyu (metre)' : 'Duvar yüksekliği (metre)'; press($('pat'), b => b.dataset.k === st.pat); press($('derz'), b => b.dataset.k === st.derz); press($('fireb'), b => b.dataset.v === $('fire').value);
     [...$('pat').children].forEach(b => b.disabled = !can(p, b.dataset.k));
     const es = esler(); if (!es.some(q => q.id === st.fir)) st.fir = es[0]?.id ?? -1; $('mix').disabled = $('unmix').disabled = !es.length;
     if (fircaIcin !== st.p) { fircaIcin = st.p; $('firca').innerHTML = es.map(q => `<button type="button" data-i="${q.id}">${kucuk(q)}${q.ad}</button>`).join(''); if (sekme === 'mix') fircaCiz(); }
@@ -112,21 +132,24 @@
   let ipT; function ipucu(t, ms = 4200) { $('ipucu').textContent = t; $('ipucu').classList.remove('yok'); clearTimeout(ipT); ipT = setTimeout(() => $('ipucu').classList.add('yok'), ms); }
   function calc() { const m = num($('en').value) * num($('boy').value), f = 1 + $('fire').value / 100; return { m, al: Math.ceil(Math.round(m * f * 1e4) / 1e3) / 10 }; }
   const yazi = (q, k) => { const p = P[q.p], mix = [...new Set(q.ov.values())].map(i => P[i].ad); return `${k}: ${ebat(p)} ${p.ad}${p.marka ? ' (' + p.marka + ')' : ''}${mix.length ? ', karışım: ' + mix.join(', ') : ''}, ${low(PAT[q.pat])} döşeme, ${low(q.derz)} derz`; };
-  function wallText() { const c = calc(), ot = oteki(), f = +$('fire').value; return `Merhaba, şu seramik için fiyat ve stok bilgisi alabilir miyim?\n${yazi(st.s[st.yer], SC[sah()].ad)}${c.m ? `\nMetraj: ${tr(c.al)} m²${f ? ` (%${f} fire dâhil)` : ''}` : ''}${zem() ? '\nBu karo zemine uygun mu?' : ''}${ot && st.s[ot].p >= 0 ? '\nAynı mekânda ' + yazi(st.s[ot], low(ODA[st.oda].yer[ot])) : ''}`; }
+  function wallText() { const c = calc(), f = +$('fire').value, ad = ODA[st.oda].yer, diger = [...new Set(['zemin', anad(st.v), ...SC[st.v].bol])].filter(k => k !== st.yer && ad[k] && st.s[k].sec && st.s[k].p >= 0); return `Merhaba, şu seramik için fiyat ve stok bilgisi alabilir miyim?\n${yazi(coz(st.yer), bolum1(st.yer) ? `${ODA[st.oda].ad}, ${low(ad[st.yer])}` : SC[sah(st.oda, st.yer)].ad)}${c.m ? `\nMetraj: ${tr(c.al)} m²${f ? ` (%${f} fire dâhil)` : ''}` : ''}${zem() ? '\nBu karo zemine uygun mu?' : ''}${diger.map(k => '\nAynı mekânda ' + yazi(st.s[k], low(ad[k]))).join('')}`; }
   function sum() {
     const c = calc(); $('sum').textContent = c.m ? `${tr(c.al)} m²` : `${zem() ? 'Zemin' : 'Duvar'} ölçüsünü metre olarak yazın`; $('v-met').textContent = c.m ? `${tr(c.al)} m²` : 'Ölçü girin';
     $('v-mix').textContent = [...new Set(st.ov.values())].map(i => P[i].ad).join(', ') || 'Tek karo'; $('heroWa').href = wa(wallText());
   }
-  function pick(i, org) { const a = P[st.p], same = a && P[i].w === a.w && P[i].h === a.h; st.p = i; if (!same) st.pat = defPat(P[i]); st.ov = new Map(); sync(); paint(true, org); uyar(); adres(); }
+  function pick(i, org) { const a = P[st.p], same = a && P[i].w === a.w && P[i].h === a.h; st.p = i; st.s[st.yer].sec = true; if (!same) st.pat = defPat(P[i]); st.ov = new Map(); sync(); paint(true, org); uyar(); adres(); }
   // Seçilen karo ve mekân adrese yazılır: bağlantıyı açan aynı görüntüyle başlar
   const adres = () => { try { history.replaceState(null, '', `?karo=${P[st.p].slug}&oda=${st.oda}&yer=${st.yer}`); } catch { } };
-  function adresten() { const q = new URLSearchParams(location.search), i = kr(q.get('karo')), oda = ODA[q.get('oda')] ? q.get('oda') : 'banyo', yer = ODA[oda].yer[q.get('yer')] ? q.get('yer') : Object.keys(ODA[oda].yer)[0]; if (i < 0) return; st.oda = oda; st.yer = yer; st.p = i; st.pat = defPat(P[i]); }
+  function adresten() { const q = new URLSearchParams(location.search), i = kr(q.get('karo')), oda = ODA[q.get('oda')] ? q.get('oda') : 'banyo', yer = ODA[oda].yer[q.get('yer')] ? q.get('yer') : Object.keys(ODA[oda].yer)[0]; if (i < 0) return; st.oda = oda; st.yer = yer; st.v = sah(oda, yer); st.p = i; st.s[yer].sec = true; st.pat = defPat(P[i]); }
   // Küçük sırlı karolar çoğunlukla duvar içindir; müşteri yanılmasın
   const uyar = () => { const p = P[st.p]; if (zem() && (p.gor === 'Sırlı' || p.gor === 'Metro')) ipucu(UYARI); else if ($('ipucu').textContent === UYARI) $('ipucu').classList.add('yok'); }, UYARI = 'Zemine uygunluğunu mağazaya sorun';
   const ortala = () => { const s = $('sw'), b = s.querySelector('[aria-pressed=true]'); if (b && !b.hidden) s.scrollLeft = b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2; };
-  function yerSec(k, oda = st.oda) {
-    if (st.yer === k && st.oda === oda) return; const eski = sah(); st.oda = oda; st.yer = k; if (st.p < 0) st.p = kr('armani-ivory'); if (sah() !== eski) for (const q of Object.values(st.s)) q.ov = new Map(); // karo dizilişi sahneye özeldir
-    sync(); paint(); uyar(); adres(); ortala(); Object.keys(ODA[oda].yer).forEach(q => sahne(sah(oda, q)));
+  // kal: seçilen yer bakılan sahnede görünüyorsa sahne değişmez; dur: oraya yaklaşma
+  function yerSec(k, oda = st.oda, kal = false, dur = false) {
+    const s = SC[st.v], v = kal && oda === st.oda && (s.bol.includes(k) || k === 'zemin' && s.taban || k === anad(st.v)) ? st.v : sah(oda, k), yeni = v !== st.v; st.oda = oda; st.yer = k; st.v = v;
+    if (st.p < 0) { st.p = kr('armani-ivory'); st.s[k].sec = true; } if (yeni) for (const q of Object.values(st.s)) q.ov = new Map(); // karo dizilişi sahneye özeldir
+    sync(); uyar(); adres(); ortala(); for (const q of Object.keys(ODA[oda].yer)) sahne(sah(oda, q));
+    return paint().then(() => { if (st.yer !== k || o?.oda !== v) return; if (!dur) { if (bolum1(k)) bolGit(k); else if (!yeni) git(o.c[0], o.c[1], 1); } if (!yeni || bolum1(k)) parlat(); });
   }
 
   const RENK = { 'Beyaz': '#f4f2ec', 'Bej': '#dcc9a6', 'Gri': '#a4a8ab', 'Kahve': '#8a5f3f', 'Siyah': '#23262a', 'Mavi': '#2f5fb8', 'Yeşil': '#4c8a63', 'Sarı': '#e3ab2b', 'Kırmızı': '#b23a2c', 'Karışık': 'conic-gradient(#ff3c00,#e3ab2b,#4c8a63,#2f5fb8,#ff3c00)' };
@@ -141,22 +164,23 @@
   const suz = () => { press($('renk'), q => q.dataset.k === renk); press($('boyut'), q => q.dataset.k === boy); let n = 0; for (const k of ['sw', 'sw2']) { [...$(k).children].forEach(q => { const p = P[q.dataset.i]; q.hidden = !!renk && p.renk !== renk || !!boy && kisa(p) !== boy; n += !q.hidden; }); $(k).scrollTo(0, 0); } $('bosk').hidden = n > 0; };
   on('renk', b => { renk = renk === b.dataset.k ? '' : b.dataset.k; suz(); }); on('boyut', b => { boy = b.dataset.k; suz(); });
   on('sw', b => pick(+b.dataset.i)); on('sw2', b => { pick(+b.dataset.i); $('sw').querySelector(`[data-i="${b.dataset.i}"]`).scrollIntoView({ block: 'nearest', inline: 'center' }); }); on('yer', b => yerSec(b.dataset.k)); on('oda', b => yerSec(Object.keys(ODA[b.dataset.k].yer)[0], b.dataset.k));
-  $('now').addEventListener('click', e => { if (e.target.closest('[data-ote]')) yerSec(oteki()); else if (e.target.closest('[data-boya]')) { st.s[oteki()].p = -1; sync(); paint(); } });
+  $('now').addEventListener('click', e => { if (e.target.closest('[data-ote]')) yerSec(oteki(), st.oda, true); else if (e.target.closest('[data-ayni]')) { Object.assign(st.s[st.yer], { p: null, sec: false, ov: new Map() }); if (st.p < 0) st.s[BOL[st.yer].ana].p = kr('armani-ivory'); sync(); paint(); } else if (e.target.closest('[data-boya]')) { st.s[oteki()].p = -1; sync(); paint(); } });
   on('pat', b => { st.pat = b.dataset.k; st.ov = new Map(); sync(); paint(true); }); on('derz', b => { st.derz = b.dataset.k; sync(); paint(); });
   on('firca', b => { st.fir = +b.dataset.i; sync(); if (!st.ov.size) $('mix').click(); }); on('fireb', b => { $('fire').value = b.dataset.v; sync(); });
   on('ayar', b => ac(sekme === b.dataset.p ? null : b.dataset.p)); $('pk').addEventListener('click', () => { const k = sekme; ac(null); $('ayar').querySelector(`[data-p=${k}]`).focus({ preventScroll: true }); });
   $('panel').addEventListener('keydown', e => { if (e.key === 'Escape') $('pk').click(); });
-  $('mix').addEventListener('click', () => { const l = o?.yuz[yuz()]?.list; if (!l) return; st.ov = new Map(); l.forEach((_, i) => Math.random() < .38 && st.ov.set(i, st.fir)); sync(); paint(true); });
+  $('mix').addEventListener('click', async () => { if (uyar1(st.yer)) { ayir(); await paint(); } const l = o?.yuz[yuz()]?.list; if (!l) return; st.ov = new Map(); l.forEach((_, i) => Math.random() < .38 && st.ov.set(i, st.fir)); sync(); paint(true); });
   $('unmix').addEventListener('click', () => { st.ov = new Map(); sync(); paint(true); });
   cv.addEventListener('click', e => {
     if (suruk) { suruk = false; return; } if (!o) return;
     const b = cv.getBoundingClientRect();
     // Dokunmak karoyu değiştirmez, o yere götürür; tek tek karo yalnız Karıştır açıkken değişir
     if (sekme !== 'mix') {
-      const s = SC[o.oda], x = (e.clientX - b.left - o.X) / (s.en * o.S) + .5, y = (e.clientY - b.top - o.Y) / (s.boy * o.S); if (K.karolu(o.oda, x, y)) return git(x, y);
-      const u = q => Math.hypot(q[1] - x, (q[2] - y) * .56), q = s.yerler.reduce((a, q) => u(q) < u(a) ? q : a); return git(q[1], q[2]); // eşyaya dokununca en yakın karolu yere gidilir
+      const s = SC[o.oda], x = (e.clientX - b.left - o.X) / (s.en * o.S) + .5, y = (e.clientY - b.top - o.Y) / (s.boy * o.S); const n = K.karolu(o.oda, x, y) && K.nokta(o, e.clientX - b.left, e.clientY - b.top), k = n && asil(n.yuz);
+      if (k && ODA[st.oda].yer[k] && coz(k).p >= 0) { if (k === st.yer) return git(x, y); return bolum1(k) ? yerSec(k, st.oda, true) : yerSec(k, st.oda, true, true).then(() => git(x, y)); } if (n) return git(x, y);
+      const l = [...$('nok').children].map(b => b.dataset.k), u = k => { const q = merkez(k); return Math.hypot(q[0] - x, (q[1] - y) * .56); }; return yerSec(asil(l.reduce((a, k) => u(k) < u(a) ? k : a)), st.oda, true); // eşyaya dokununca en yakın karolu yere gidilir
     }
-    const n = K.nokta(o, e.clientX - b.left, e.clientY - b.top); if (!n) return;
+    const n = K.nokta(o, e.clientX - b.left, e.clientY - b.top, true); if (!n) return;
     if (n.yuz !== yuz()) return;
     const y1 = o.yuz[n.yuz], Q = y1?.Q, p = P[st.p], { x, y } = n; if (!Q || y > Q.y + Q.h) return; if (st.fir < 0) return ipucu('Bu ebatta karıştıracak başka karo yok');
     const i = y1.list.findIndex(q => { const c = Math.cos(-q.r), s = Math.sin(-q.r), X = x - q.x, Y = y - q.y; return Math.abs(X * c - Y * s) <= p.w / 2 + .2 && Math.abs(X * s + Y * c) <= p.h / 2 + .2; });
@@ -165,8 +189,8 @@
   for (const i of ['en', 'boy']) $(i).addEventListener('input', sum);
   $('t-met').addEventListener('click', e => { const b = e.target.closest('[data-ad]'); if (!b) return; const i = $(b.dataset.ad); i.value = fmt(Math.max(.1, Math.round((num(i.value) + b.dataset.y * .1) * 10) / 10)); sum(); });
   // Öneri: renk uyumu bozulmasın diye karışım yalnız küçük sırlı karolarda yapılır
-  $('sans').addEventListener('click', () => { const r = a => a[Math.random() * a.length | 0], oda = r(Object.keys(ODA)), yer = Object.keys(ODA[oda].yer)[0], l = P.filter(p => p.id !== st.p && (yer === 'zemin' ? p.gor !== 'Sırlı' && p.gor !== 'Metro' : p.gor !== 'Taş ve beton')); st.s[yer].p = r(l).id; const p = P[st.s[yer].p]; st.s[yer].pat = r(Object.keys(PAT).filter(k => can(p, k))); st.s[yer].derz = r(['Beyaz', 'Gri', 'Bej']); st.s[yer].ov = new Map(); if (st.oda === oda && st.yer === yer) { sync(); paint(true); } else yerSec(yer, oda); ipucu(`${p.ad}, ${PAT[st.pat].toLocaleLowerCase('tr')} döşeme`); });
-  $('foto').addEventListener('click', () => { if (o) cv.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `csm-${sah()}-${P[st.p].slug}.jpg`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); ipucu('Görsel indirildi'); }, 'image/jpeg', .92); });
+  $('sans').addEventListener('click', () => { const r = a => a[Math.random() * a.length | 0], oda = r(Object.keys(ODA)), yer = Object.keys(ODA[oda].yer)[0], l = P.filter(p => p.id !== st.p && (yer === 'zemin' ? p.gor !== 'Sırlı' && p.gor !== 'Metro' : p.gor !== 'Taş ve beton')); st.s[yer].p = r(l).id; st.s[yer].sec = true; const p = P[st.s[yer].p]; st.s[yer].pat = r(Object.keys(PAT).filter(k => can(p, k))); st.s[yer].derz = r(['Beyaz', 'Gri', 'Bej']); st.s[yer].ov = new Map(); if (st.oda === oda && st.yer === yer) { sync(); paint(true); } else yerSec(yer, oda); ipucu(`${p.ad}, ${PAT[st.pat].toLocaleLowerCase('tr')} döşeme`); });
+  $('foto').addEventListener('click', () => { if (o) cv.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `csm-${st.v}-${P[st.p].slug}.jpg`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); ipucu('Görsel indirildi'); }, 'image/jpeg', .92); });
   if (!document.fullscreenEnabled) $('tam').hidden = true; $('tam').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen());
 
   /* ---- Çizim kuyruğu: küçük resimler kareler arasına yayılır ---- */
@@ -192,8 +216,8 @@
   }
   for (const i of ['ara', 'fe', 'fr', 'fg', 'fm']) $(i).addEventListener('input', () => { lim = 12; show(); });
   $('sil').addEventListener('click', () => { for (const i of ['ara', 'fe', 'fr', 'fg', 'fm']) $(i).value = ''; lim = 12; show(); }); $('daha').addEventListener('click', () => { lim += 12; show(); });
-  // Terasın ve balkonun duvarı yok: duvar denemesi banyoya geçer
-  const goWall = (i, y) => { const oda = y === 'zemin' || dik(st.oda) ? st.oda : 'banyo', k = y === 'zemin' ? y : st.yer !== 'zemin' ? st.yer : dik(oda); st.oda = oda; st.yer = k; pick(i); yukari(); };
+  // Terasın ve balkonun duvarı alçak: duvar denemesi banyoya geçer
+  const goWall = (i, y) => { const oda = y === 'zemin' || SC[st.oda] ? st.oda : 'banyo', k = zem() === (y === 'zemin') && oda === st.oda ? st.yer : y === 'zemin' ? y : dik(oda); if (k !== st.yer || oda !== st.oda) { st.oda = oda; st.yer = k; st.v = sah(oda, k); } pick(i); yukari(); };
   $('grid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.t) goWall(+b.dataset.t, b.dataset.y); else if (b.dataset.a) { add(+b.dataset.a); isaret(b, true); } else if (b.dataset.d) detail(+b.dataset.d); });
 
   /* ---- Ayrıntı ---- */
@@ -244,7 +268,7 @@
     { ad: 'Yeşil mermer banyo', img: 'dus.jpg', oda: 'banyo', p: 'Antik Green', pat: 'dik' }];
   $('proj').innerHTML = PR.map((a, i) => `<button type="button" data-g="${i}"><img src="${a.img}" alt="" loading="lazy" decoding="async"><span>${a.ad}</span></button>`).join('');
   async function uygula(a) {
-    st.oda = a.oda; st.yer = dik(a.oda); st.p = find(a.p).id; st.pat = a.pat; st.ov = new Map(); sync(); await paint();
+    st.oda = a.oda; st.yer = dik(a.oda); st.v = sah(a.oda, st.yer); st.s[st.yer].sec = true; st.p = find(a.p).id; st.pat = a.pat; st.ov = new Map(); sync(); await paint();
     const l = o?.yuz.duvar?.list; if (a.mix && l) { l.forEach((_, i) => { const v = Math.random() * (a.mix.length + 1) | 0; if (v) st.ov.set(i, find(a.mix[v - 1]).id); }); sync(); paint(); }
   }
   const yukari = () => $('stu').scrollIntoView({ block: 'start' });
@@ -301,11 +325,11 @@
   /* ---- Başlat; yeni sürüm yüklenirse yazılanlar geri gelir ---- */
   const FL = ['en', 'boy', 'fire', 'ara', 'fe', 'fr', 'fg', 'fm', 'ad', 'is', 'msg'];
   function start(d) {
-    if (d?.st?.s) { Object.assign(st, { oda: d.st.oda, yer: d.st.yer, fir: d.st.fir }); for (const k in d.st.s) st.s[k] = { ...d.st.s[k], ov: new Map(d.st.s[k].ov) }; FL.forEach(i => { if (d.f?.[i] != null) $(i).value = d.f[i]; }); }
+    if (d?.st?.s) { Object.assign(st, { oda: d.st.oda, yer: d.st.yer, v: d.st.v || sah(d.st.oda, d.st.yer), fir: d.st.fir }); for (const k in d.st.s) st.s[k] = { ...d.st.s[k], ov: new Map(d.st.s[k].ov) }; FL.forEach(i => { if (d.f?.[i] != null) $(i).value = d.f[i]; }); }
     else adresten();
-    ac(null); save(); sync(); paint(); show(); bak($('sw')); bak($('sw2')); ortala(); setTimeout(() => ipucu('Karoya dokunun, yakından bakın', 4500), window.DEMO ? 5000 : 1500); scale();
+    ac(null); save(); sync(); paint(); show(); bak($('sw')); bak($('sw2')); ortala(); setTimeout(() => ipucu('Bir yere dokunun, oranın karosunu seçin', 4500), window.DEMO ? 5000 : 1500); scale();
     let w = innerWidth, T; const ro = new ResizeObserver(() => { clearTimeout(T); T = setTimeout(() => { paint(); if (w !== innerWidth) { w = innerWidth; scale(); show(); } }, 120); }); ro.observe(cv);
   }
-  const hot = window.claude?.hot; hot?.snapshot?.(() => ({ st: { oda: st.oda, yer: st.yer, fir: st.fir, s: Object.fromEntries(Object.entries(st.s).map(([k, q]) => [k, { ...q, ov: [...q.ov] }])) }, f: Object.fromEntries(FL.map(i => [i, $(i).value])) }));
+  const hot = window.claude?.hot; hot?.snapshot?.(() => ({ st: { oda: st.oda, yer: st.yer, v: st.v, fir: st.fir, s: Object.fromEntries(Object.entries(st.s).map(([k, q]) => [k, { ...q, ov: [...q.ov] }])) }, f: Object.fromEntries(FL.map(i => [i, $(i).value])) }));
   hot?.ready ? hot.ready(start) : start(hot?.data);
 }

@@ -75,20 +75,41 @@ window.K = (() => {
   // ---- Oda sahneleri: Blender katmanları (blender/sahneler.py). Ölçüler cm, x görüntünün ortasında 0, y yukarıdan aşağı ----
   // en, boy: duvar düzleminde görüntü; duvar: [üst, alt] karolanan duvar; taban: zeminin duvara değdiği yer
   // goz, uzak: kameranın yüksekliği ve duvara uzaklığı (sahneler.py AYAR ile aynı); boya: karosuz duvarın rengi
-  // yerler: yakından gezilen, karonun göründüğü noktalar; detay: sık pikselli eşya çizimlerinin ortası (sahneler.py DETAY ile aynı). İkisi de görüntünün oranıdır; YAKIN: oradaki yakınlık
+  // sifir: zemin çizgisinin görüntüdeki yeri (taban yoksa); bol: sahnede ayrıca karolanan bölümler (BOL); yerler: duvar ve zemin düğmelerinin yeri
+  // detay: sık pikselli eşya çizimlerinin ortası (sahneler.py DETAY ile aynı), görüntünün oranıdır; YAKIN: oradaki yakınlık
   // odak/genis: dar ve geniş ekranda ortada kalacak yer (0-1)
+  // Bölümler: y hangi düzlemde, ana kendi karosu yoksa hangi yüzeye uyar, bak en iyi hangi sahnede görünür
+  // x: sağ sol sınırı; duvarda h: yerden yükseklik; zeminde f: duvardan uzaklık; der: duvardan ne kadar önde (eksi: arkada); cita: kenarına metal çıta
+  const BOL = {
+    kuvet: { ad: 'Küvet arkası', y: 'duvar', ana: 'duvar', bak: 'banyo', x: [-118, 115], h: [0, 400], cita: 1 },
+    dus: { ad: 'Duş içi', y: 'duvar', ana: 'duvar', bak: 'banyo', x: [115, 320], h: [0, 400] },
+    dusz: { ad: 'Duş zemini', y: 'zemin', ana: 'zemin', bak: 'banyo-zemin', x: [115, 320], f: [0, 90] },
+    tv: { ad: 'Televizyon arkası', y: 'duvar', ana: 'duvar', bak: 'salon', x: [-205, -5], h: [0, 400], cita: 1 },
+    somine: { ad: 'Şömine', y: 'duvar', ana: 'duvar', bak: 'salon', x: [55, 165], h: [0, 330], der: 35 },
+    sominez: { ad: 'Şömine önü', y: 'zemin', ana: 'zemin', bak: 'salon', x: [45, 175], f: [35, 95], cita: 1 },
+    hali: { ad: 'Sehpa altı', y: 'zemin', ana: 'zemin', bak: 'salon-zemin', x: [-155, 85], f: [105, 232], cita: 1 },
+    barbeku: { ad: 'Barbekü', y: 'duvar', ana: 'parapet', bak: 'teras-zemin', x: [122, 222], h: [0, 84], der: 62 },
+    oturma: { ad: 'Oturma altı', y: 'zemin', ana: 'zemin', bak: 'teras-zemin', x: [-160, 80], f: [100, 236], cita: 1 },
+    masab: { ad: 'Masa altı', y: 'zemin', ana: 'zemin', bak: 'balkon-zemin', x: [-115, 95], f: [42, 162], cita: 1 },
+    ocak: { ad: 'Ocak arkası', y: 'duvar', ana: 'tezgah', bak: 'mutfak', x: [-62, 0], h: [80, 330], cita: 1 },
+    eviye: { ad: 'Eviye arkası', y: 'duvar', ana: 'tezgah', bak: 'mutfak', x: [0, 110], h: [80, 330], cita: 1 },
+    masam: { ad: 'Masa altı', y: 'zemin', ana: 'zemin', bak: 'mutfak-zemin', x: [-165, -10], f: [66, 196], cita: 1 },
+    arka: { ad: 'Tezgâh arkası', y: 'duvar', ana: 'arka', bak: 'bar-arka', x: [-500, 500], h: [30, 390], der: -159.5 },
+    eviyeb: { ad: 'Eviye arkası', y: 'duvar', ana: 'arka', bak: 'bar-arka', x: [30, 114], h: [70, 330], cita: 1 },
+    tabure: { ad: 'Tabure altı', y: 'zemin', ana: 'zemin', bak: 'bar-zemin', x: [-340, 340], f: [0, 92], cita: 1 }
+  };
   const YAKIN = 2.2, SC = {
-    banyo: { ad: 'Banyo duvarı', yerler: [['Lavabo yanı', .4, .36], ['Küvet arkası', .68, .36], ['Duvar dibi', .27, .773]], detay: [[.23, .4], [.66, .7]], en: 390, boy: 219.4, duvar: [0, 183.4], taban: 183.4, goz: 120, uzak: 500, odak: .575, genis: .42 },
-    salon: { ad: 'Salon duvarı', yerler: [['Konsol üstü', .42, .3], ['Duvar dibi', .55, .773]], detay: [[.4, .55], [.773, .7]], en: 420, boy: 236.25, duvar: [0, 196.25], taban: 196.25, goz: 120, uzak: 520, odak: .5, genis: .5 },
-    mutfak: { ad: 'Mutfak tezgâh arkası', yerler: [['Ocak arkası', .4, .6], ['Eviye arkası', .72, .6]], detay: [[.38, .74], [.7, .74]], en: 280, boy: 157.5, duvar: [0, 131.5], odak: .5, genis: .5 },
-    bar: { ad: 'Bar önü', yerler: [['Tezgâh altı', .47, .66], ['Zemin birleşimi', .773, .773]], detay: [[.7, .42], [.36, .773]], en: 450, boy: 253.1, duvar: [124, 229.1], taban: 229.1, goz: 140, uzak: 600, odak: .62, genis: .5 },
-    'bar-arka': { ad: 'Bar tezgâh arkası', yerler: [['Raf altı', .32, .5], ['Eviye arkası', .76, .62]], detay: [[.5, .24], [.27, .74], [.76, .74]], en: 320, boy: 180, duvar: [0, 167], odak: .36, genis: .5 },
-    'banyo-zemin': { ad: 'Banyo zemini', yerler: [['Lavabo altı', .25, .45], ['Küvet önü', .55, .66]], detay: [[.23, .24], [.68, .36]], en: 460, boy: 258.75, duvar: [0, 103.75], taban: 103.75, goz: 160, uzak: 500, odak: .5, genis: .5 },
-    'salon-zemin': { ad: 'Salon zemini', yerler: [['Kanepe önü', .62, .58], ['Sehpa çevresi', .36, .72]], detay: [[.45, .26], [.38, .56], [.773, .4]], en: 480, boy: 270, duvar: [0, 110], taban: 110, goz: 160, uzak: 520, odak: .45, genis: .5 },
-    'teras-zemin': { ad: 'Teras zemini', yerler: [['Oturma önü', .62, .56], ['Güneşli zemin', .3, .773]], detay: [[.36, .26], [.35, .58], [.76, .36]], en: 520, boy: 292.5, taban: 127.5, goz: 165, uzak: 540, odak: .42, genis: .5 },
-    'balkon-zemin': { ad: 'Balkon zemini', yerler: [['Masa altı', .47, .7], ['Korkuluk dibi', .773, .52]], detay: [[.46, .36], [.773, .4]], en: 420, boy: 236.25, taban: 106.25, goz: 160, uzak: 480, odak: .48, genis: .5 },
-    'mutfak-zemin': { ad: 'Mutfak zemini', yerler: [['Dolap önü', .62, .6], ['Masa altı', .28, .7]], detay: [[.27, .36], [.66, .24]], en: 460, boy: 258.75, duvar: [0, 108.75], taban: 108.75, goz: 160, uzak: 500, odak: .5, genis: .5 },
-    'bar-zemin': { ad: 'Kafe zemini', yerler: [['Tabure altı', .62, .5], ['Masa çevresi', .45, .72]], detay: [[.27, .5], [.64, .32]], en: 520, boy: 292.5, duvar: [27.5, 132.5], taban: 132.5, goz: 165, uzak: 540, boya: '#2b5f69', odak: .5, genis: .5 },
+    banyo: { ad: 'Banyo duvarı', bol: ['kuvet', 'dus', 'dusz'], yerler: { duvar: [.29, .5], zemin: [.27, .93] }, detay: [[.23, .45], [.52, .72], [.773, .4]], en: 500, boy: 281.25, taban: 245.25, duvar: [0, 245.25], goz: 120, uzak: 620, odak: .7, genis: .5 },
+    salon: { ad: 'Salon duvarı', bol: ['tv', 'somine', 'sominez'], yerler: { duvar: [.555, .5], zemin: [.4, .94] }, detay: [[.3, .55], [.76, .7]], en: 500, boy: 281.25, duvar: [0, 241.25], taban: 241.25, goz: 120, uzak: 620, odak: .62, genis: .5 },
+    mutfak: { ad: 'Mutfak tezgâh arkası', bol: ['ocak', 'eviye'], yerler: { duvar: [.17, .5] }, detay: [[.38, .74], [.7, .74]], en: 280, boy: 157.5, duvar: [0, 131.5], sifir: 219.5, odak: .5, genis: .5 },
+    bar: { ad: 'Bar önü', bol: ['arka', 'tabure'], yerler: { duvar: [.36, .64], zemin: [.62, .96] }, detay: [[.7, .42], [.36, .773]], en: 450, boy: 253.1, duvar: [124, 229.1], taban: 229.1, goz: 140, uzak: 600, odak: .62, genis: .5 },
+    'bar-arka': { ad: 'Bar tezgâh arkası', bol: ['eviyeb'], yerler: { duvar: [.32, .5] }, detay: [[.5, .24], [.27, .74], [.76, .74]], en: 320, boy: 180, duvar: [0, 167], sifir: 258, odak: .36, genis: .5 },
+    'banyo-zemin': { ad: 'Banyo zemini', bol: ['kuvet', 'dus', 'dusz'], yerler: { duvar: [.31, .2], zemin: [.45, .78] }, detay: [[.23, .24], [.5, .36], [.773, .3]], en: 560, boy: 315, duvar: [0, 150], taban: 150, goz: 160, uzak: 600, odak: .6, genis: .5 },
+    'salon-zemin': { ad: 'Salon zemini', bol: ['hali'], yerler: { duvar: [.12, .18], zemin: [.75, .8] }, detay: [[.45, .26], [.38, .56], [.773, .4]], en: 480, boy: 270, duvar: [0, 110], taban: 110, goz: 160, uzak: 520, odak: .45, genis: .5 },
+    'teras-zemin': { ad: 'Teras zemini', bol: ['barbeku', 'oturma'], yerler: { duvar: [.633, .31], zemin: [.8, .75] }, detay: [[.42, .26], [.4, .58], [.773, .3]], en: 520, boy: 292.5, duvar: [77.5, 127.5], taban: 127.5, goz: 165, uzak: 540, boya: '#f0ebe1', odak: .55, genis: .5 },
+    'balkon-zemin': { ad: 'Balkon zemini', bol: ['masab'], yerler: { duvar: [.24, .37], zemin: [.8, .8] }, detay: [[.46, .36], [.773, .4]], en: 420, boy: 236.25, duvar: [71.25, 106.25], taban: 106.25, goz: 160, uzak: 480, boya: '#e4dfd5', odak: .48, genis: .5 },
+    'mutfak-zemin': { ad: 'Mutfak zemini', bol: ['masam'], yerler: { zemin: [.62, .7] }, detay: [[.27, .36], [.66, .24]], en: 460, boy: 258.75, duvar: [0, 108.75], taban: 108.75, goz: 160, uzak: 500, odak: .5, genis: .5 },
+    'bar-zemin': { ad: 'Kafe zemini', bol: ['arka', 'tabure'], yerler: { duvar: [.55, .25], zemin: [.62, .8] }, detay: [[.27, .5], [.64, .32]], en: 520, boy: 292.5, duvar: [27.5, 132.5], taban: 132.5, goz: 165, uzak: 540, odak: .5, genis: .5 },
     ebat: { ad: 'Ebat', en: 660, boy: 260, ust: 0, alt: 230, odak: .5, genis: .5 }
   };
   const PARLAK = { 'Sırlı': 1, Metro: 1, Mermer: .85, Desenli: .65, Terrazzo: .4, 'Ahşap': .12, 'Taş ve beton': .12 };
@@ -130,38 +151,59 @@ window.K = (() => {
     const sh = (t, k) => { const q = g.createShader(t); g.shaderSource(q, k); g.compileShader(q); return q; }, pr = g.createProgram();
     g.attachShader(pr, sh(g.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}'));
     g.attachShader(pr, sh(g.FRAGMENT_SHADER, `#version 300 es
-precision highp float;uniform sampler2D t;uniform vec4 g;uniform vec4 k;uniform vec2 q;out vec4 r;
-// g: ekran boyu, ölçek, kayma x, kayma y; k: ust, goz, uzak, 0; q: planın eni, boyu
-void main(){float X=(gl_FragCoord.x-g.z)/g.y,Y=max((g.x-gl_FragCoord.y-g.w)/g.y,k.x-1.),d=k.y*k.z/(Y-k.x+k.y);r=vec4(texture(t,vec2(X*d/k.z/q.x+.5,(k.z-d)/q.y)).rgb,1);}`));
+precision highp float;uniform sampler2D t;uniform vec4 g;uniform vec4 k;uniform vec4 q;out vec4 r;
+// g: ekran boyu, ölçek, kayma x, kayma y; k: ust, goz, uzak, 0; q: planın sol, arka kenarı, eni, boyu
+void main(){float X=(gl_FragCoord.x-g.z)/g.y,Y=max((g.x-gl_FragCoord.y-g.w)/g.y,k.x-1.),d=k.y*k.z/(Y-k.x+k.y);r=vec4(texture(t,vec2((X*d/k.z-q.x)/q.z,(k.z-d-q.y)/q.w)).rgb,1);}`));
     g.linkProgram(pr); if (!g.getProgramParameter(pr, g.LINK_STATUS)) return { yok: true };
-    g.useProgram(pr); g.bindTexture(g.TEXTURE_2D, g.createTexture()); const e = g.getExtension('EXT_texture_filter_anisotropic');
-    for (const [a, b] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, a, b);
-    if (e) g.texParameterf(g.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(16, g.getParameter(e.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
-    return { c, g, enb: g.getParameter(g.MAX_TEXTURE_SIZE), u: n => g.getUniformLocation(pr, n) };
+    g.useProgram(pr); const e = g.getExtension('EXT_texture_filter_anisotropic');
+    const doku = () => { const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); for (const [a, b] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, a, b);
+    if (e) g.texParameterf(g.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(16, g.getParameter(e.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); return { t }; };
+    return { c, g, doku, dokular: new Map(), enb: g.getParameter(g.MAX_TEXTURE_SIZE), u: n => g.getUniformLocation(pr, n) };
   }
-  function yatir(x, q, s, y, W, H) {
+  function yatir(x, q, s, y, W, H, ad) {
     const plan = q.plan, Q = q.Q;
     gl ||= glKur();
     if (!gl.yok) {
       const { c, g, u } = gl; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } g.viewport(0, 0, W, H);
-      if (gl.no !== q.no) { gl.no = q.no; g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, plan); g.generateMipmap(g.TEXTURE_2D); } // gezinirken plan aynı kalır
-      g.uniform4f(u('g'), H, y.S, y.X + y.w / 2, y.Y); g.uniform4f(u('k'), s.taban, s.goz, s.uzak, 0); g.uniform2f(u('q'), Q.w, Q.h); g.drawArrays(g.TRIANGLES, 0, 3);
+      let t = gl.dokular.get(ad); if (!t) gl.dokular.set(ad, t = gl.doku()); g.bindTexture(g.TEXTURE_2D, t.t); if (t.no !== q.no) { t.no = q.no; g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, plan); g.generateMipmap(g.TEXTURE_2D); } // gezinirken plan aynı kalır
+      g.uniform4f(u('g'), H, y.S, y.X + y.w / 2, y.Y); g.uniform4f(u('k'), s.taban, s.goz, s.uzak, 0); g.uniform4f(u('q'), Q.x, Q.y, Q.w, Q.h); g.drawArrays(g.TRIANGLES, 0, 3);
       if (!g.isContextLost()) { x.drawImage(c, 0, 0); return; }
       gl = null;
     }
     // WebGL yoksa satır satır
     const a = plan.width / Q.w, ox = y.X + y.w / 2;
     for (let r = Math.max(0, Math.floor(y.Y + s.taban * y.S)); r < H; r++) {
-      const Y = Math.max(s.taban, (r - y.Y) / y.S), [, f] = yere(s, 0, Y), [, f2] = yere(s, 0, Y + 1 / y.S), sy = Math.min(plan.height - 1, f * a), k = s.uzak / (s.uzak - f) * y.S;
-      x.drawImage(plan, 0, sy, plan.width, Math.max(1, Math.min(plan.height - sy, (f2 - f) * a)), ox - Q.w / 2 * k, r, Q.w * k, 1);
+      const Y = Math.max(s.taban, (r - y.Y) / y.S), [, f] = yere(s, 0, Y), [, f2] = yere(s, 0, Y + 1 / y.S), sy = (f - Q.y) * a, k = s.uzak / (s.uzak - f) * y.S;
+      if (sy >= 0 && sy < plan.height) x.drawImage(plan, 0, sy, plan.width, Math.max(1, Math.min(plan.height - sy, (f2 - f) * a)), ox + Q.x * k, r, Q.w * k, 1);
     }
   }
-  // Tuvaldeki noktanın (CSS pikseli) hangi yüzeyde, nerede olduğu
-  function nokta(o, px, py) {
-    const s = SC[o.oda], X = (px - o.X) / o.S, Y = (py - o.Y) / o.S;
-    if (s.taban && Y > s.taban) { const [x, y] = yere(s, X, Y); return { yuz: 'zemin', x, y }; }
-    return s.duvar && Y >= s.duvar[0] && Y <= s.duvar[1] ? { yuz: 'duvar', x: X, y: Y } : null;
+  // ---- Bölümler: her biri düzleminde bir dikdörtgen; görüntüdeki köşeleri cm olarak döner ----
+  const oran = (s, b) => s.uzak ? s.uzak / (s.uzak - (b.der || 0)) : 1, ufuk = s => (s.taban ?? s.sifir) - (s.goz || 0);
+  function kose(s, b) {
+    if (b.y === 'zemin') { const n = f => { const k = s.uzak / (s.uzak - f); return [k, s.taban - s.goz + s.goz * k]; }, [a, A] = n(b.f[0]), [c, C] = n(b.f[1]); return [[b.x[0] * a, A], [b.x[1] * a, A], [b.x[1] * c, C], [b.x[0] * c, C]]; }
+    const k = oran(s, b), g = ufuk(s), z = s.taban ?? s.sifir, Y = h => g + (z - h - g) * k, [a, c] = b.x, [e, f] = b.h; return [[a * k, Y(f)], [c * k, Y(f)], [c * k, Y(e)], [a * k, Y(e)]];
   }
+  // Karolanan dikdörtgen: duvarda yalnız kadraja giren kısım
+  function alan(s, b) {
+    if (b.y === 'zemin') return { x: b.x[0], y: b.f[0], w: b.x[1] - b.x[0], h: b.f[1] - b.f[0] };
+    const k = oran(s, b), g = ufuk(s), z = s.taban ?? s.sifir, m = s.en / 2 / k, x0 = Math.max(b.x[0], -m), x1 = Math.min(b.x[1], m), y0 = Math.max(z - b.h[1], g - g / k), y1 = Math.min(z - b.h[0], g + (s.boy - g) / k); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  }
+  // Çizim sırası: duvarın arkasındakiler, duvar, duvardaki bölümler, zemin, zemindeki bölümler, öne çıkanlar
+  const sira = s => { const l = (s.bol || []).filter(k => BOL[k]), f = q => l.filter(k => q(BOL[k])); return [...f(b => b.der < 0), 'duvar', ...f(b => b.y === 'duvar' && !b.der), 'zemin', ...f(b => b.y === 'zemin'), ...f(b => b.der > 0)]; };
+  const icinde = (p, x, y) => { let v = false; for (let i = 0, j = 3; i < 4; j = i++) { const [a, b] = p[i], [c, d] = p[j]; if (b > y !== d > y && x < (c - a) * (y - b) / (d - b) + a) v = !v; } return v; };
+  // Tuvaldeki noktanın (CSS pikseli) hangi yüzeyde, nerede olduğu; cizili: yalnız kendi karosu olan bölümler sayılır
+  function nokta(o, px, py, cizili) {
+    const s = SC[o.oda], X = (px - o.X) / o.S, Y = (py - o.Y) / o.S;
+    for (const k of sira(s).reverse()) {
+      if (k === 'zemin') { if (s.taban && Y > s.taban) { const [x, y] = yere(s, X, Y); return { yuz: k, x, y }; } continue; }
+      if (k === 'duvar') { if (s.duvar && Y >= s.duvar[0] && Y <= s.duvar[1]) return { yuz: k, x: X, y: Y }; continue; }
+      const b = BOL[k]; if (cizili && !o.yuz[k] || !icinde(kose(s, b), X, Y)) continue; if (b.y === 'zemin') { const [x, y] = yere(s, X, Y); return { yuz: k, x, y }; }
+      const q = oran(s, b), g = ufuk(s); return { yuz: k, x: X / q, y: g + (Y - g) / q };
+    }
+    return null;
+  }
+  // Yüzeyin görüntüdeki köşeleri (0-1)
+  const cevre = (oda, k) => { const s = SC[oda], o = p => p.map(([x, y]) => [x / s.en + .5, y / s.boy]); if (BOL[k] && s.bol.includes(k)) return o(kose(s, BOL[k])); const [a, b] = k === 'zemin' ? [s.taban, s.boy] : s.duvar; return o([[-s.en / 2, a], [s.en / 2, a], [s.en / 2, b], [-s.en / 2, b]]); };
 
   // Görüntüdeki noktada (0-1) karo mu, eşya mı var
   function karolu(oda, x, y) { const k = sahne(oda); if (!k.on) return true; if (!k.dolu) { const c = mk(192, 108), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(k.on, 0, 0, 192, 108); k.dolu = g.getImageData(0, 0, 192, 108).data; } const a = Math.min(191, Math.max(0, x * 192 | 0)), b = Math.min(107, Math.max(0, y * 108 | 0)); return k.dolu[(b * 192 + a) * 4 + 3] < 128; }
@@ -169,27 +211,38 @@ void main(){float X=(gl_FragCoord.x-g.z)/g.y,Y=max((g.x-gl_FragCoord.y-g.w)/g.y,
   let planNo = 0;
   // Bir yüzeyi kuş bakışı kendi tuvaline döşer
   function dose(q, k, s, S, d, enb, o) {
-    const Z = k === 'zemin', Q = q.Q ||= Z ? { x: -s.en / 2, y: 0, w: s.en, h: derin(s) } : { x: -s.en / 2, y: s.duvar[0], w: s.en, h: s.duvar[1] - s.duvar[0] };
+    const b = BOL[k], Z = b ? b.y === 'zemin' : k === 'zemin', Q = q.Q ||= b ? alan(s, b) : Z ? { x: -s.en / 2, y: 0, w: s.en, h: derin(s) } : { x: -s.en / 2, y: s.duvar[0], w: s.en, h: s.duvar[1] - s.duvar[0] }; if (b && !Z) S *= oran(s, b);
     // Zemin planı öne gelen karolar net kalsın diye ekrandan sık çizilir
-    const PS = Math.min(Z ? S * 1.7 : S, enb / Q.w), can = o.t != null && o.yuzey === k; if (q.plan && !can && (o.hizli || Math.abs(q.PS / PS - 1) < .004)) return false;
+    const PS = Math.min(Z ? S * 1.7 : S, enb / Math.max(Q.w, Q.h)), can = o.t != null && o.yuzey === k; if (q.plan && !can && (o.hizli || Math.abs(q.PS / PS - 1) < .004)) return false;
     const W = Math.round(Q.w * PS), H = Math.round(Q.h * PS); q.list ||= layout(q.p, q.pat, Q, Z ? .4 : Math.max(.28, 1.1 * d / S)); if (!q.plan || q.plan.width !== W || q.plan.height !== H) q.plan = mk(W, H);
     if (q.PS !== PS) q.yan = null; q.PS = PS; q.no = ++planNo;
     const u = q.plan.getContext('2d'); u.setTransform(1, 0, 0, 1, 0, 0); if (can && o.prev) u.drawImage(o.prev, 0, 0, W, H); else { u.fillStyle = q.derz; u.fillRect(0, 0, W, H); }
     u.setTransform(PS, 0, 0, PS, -Q.x * PS, -Q.y * PS); u.imageSmoothingQuality = 'high';
-    return lay(u, q.list, PS, i => q.over?.has(i) ? P[q.over.get(i)] : q.p, can ? o.t : null, o.org || [0, Q.y + Q.h / 2]);
+    return lay(u, q.list, PS, i => q.over?.has(i) ? P[q.over.get(i)] : q.p, can ? o.t : null, o.org || [Q.x + Q.w / 2, Q.y + Q.h / 2]);
   }
-  // o: {oda, yuz: {zemin, duvar}, yuzey, t, org, prev, bak, hizli}; yüz: {p, pat, derz, over} veya boyalı duvar için null
+  // o: {oda, yuz: {zemin, duvar, dus...}, yuzey, t, org, prev, bak, hizli}; yüz: {p, pat, derz, over}, boyalı yüzey için null; hiç yazılmayan bölüm altındaki yüzeye uyar
   function draw(cv, o) {
     const b = o.box || cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), W = Math.round(b.width * d), H = Math.round(b.height * d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    const s = SC[o.oda], y = yerles(s, W, H, o.bak), S = y.S, x = cv.getContext('2d'), k = sahne(o.oda), enb = b.width > 900 ? 3000 : 2048, { duvar, zemin } = o.yuz, yer = q => [y.X + (q.Q.x + s.en / 2) * S, y.Y + q.Q.y * S, q.Q.w * S, q.Q.h * S]; let busy = false;
-    if (duvar) busy = dose(duvar, 'duvar', s, S, d, enb, o); if (zemin) busy = dose(zemin, 'zemin', s, S, d, enb, o) || busy;
-    const altta = f => { x.save(); x.beginPath(); const u = Math.max(0, y.Y + s.taban * S); x.rect(0, u, W, Math.max(0, H - u)); x.clip(); f(); x.restore(); };
+    const s = SC[o.oda], y = yerles(s, W, H, o.bak), S = y.S, x = cv.getContext('2d'), k = sahne(o.oda), enb = b.width > 900 ? 3000 : 2048, X0 = y.X + y.w / 2; let busy = false;
+    // Çizilecek yüzeyler, arkadan öne; yol: yüzeyin ekrandaki sınırı
+    const l = sira(s).filter(a => a in o.yuz && (BOL[a] || s[a === 'zemin' ? 'taban' : 'duvar'])).map(a => {
+      const q = o.yuz[a], z = BOL[a], yer = z ? z.y === 'zemin' : a === 'zemin', g = z ? kose(s, z).map(([u, v]) => [X0 + u * S, y.Y + v * S]) : null, u = y.Y + (yer ? s.taban : s.duvar?.[0]) * S, v = yer ? Math.max(H, u) : y.Y + s.duvar?.[1] * S;
+      return { a, q, z, yer, yol: () => { if (g) { g.forEach((n, i) => i ? x.lineTo(...n) : x.moveTo(...n)); x.closePath(); } else x.rect(y.X, u, y.w, v - u); } };
+    });
+    for (const { a, q } of l) if (q) busy = dose(q, a, s, S, d, enb, o) || busy;
+    // Yüzeyin planı ekrana: duvar düz oturur, öne çıkan yüz büyüyerek
+    const koy = (im, q, z) => { const n = z ? oran(s, z) : 1, g = z ? ufuk(s) : 0; x.drawImage(im, X0 + q.Q.x * n * S, y.Y + (g + (q.Q.y - g) * n) * S, q.Q.w * n * S, q.Q.h * n * S); };
     x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.imageSmoothingQuality = 'high'; x.fillStyle = s.boya || '#ebe6dc'; x.fillRect(0, 0, W, H);
-    if (duvar) x.drawImage(duvar.plan, ...yer(duvar)); if (zemin) altta(() => yatir(x, zemin, s, y, W, H));
+    for (const { a, q, z, yer, yol } of l) {
+      x.save(); x.beginPath(); yol(); x.clip(); if (!q) { x.fillStyle = s.boya || '#ebe6dc'; x.fillRect(0, 0, W, H); } else if (yer) yatir(x, q, s, y, W, H, a); else koy(q.plan, q, z); x.restore();
+      if (z?.cita) { x.beginPath(); yol(); x.lineWidth = Math.max(1.5, 1.3 * S); x.strokeStyle = '#8d7443'; x.stroke(); x.lineWidth *= .45; x.strokeStyle = '#dcc188'; x.stroke(); }
+    }
     if (k.hazir) {
       x.globalCompositeOperation = 'multiply'; x.drawImage(k.isik, y.X, y.Y, y.w, y.h); x.globalCompositeOperation = 'screen';
-      if (duvar) { duvar.yan ||= yansima(duvar, s, k.parlak); x.globalAlpha = PARLAK[duvar.p.gor] ?? .5; x.drawImage(duvar.yan, ...yer(duvar)); }
-      if (zemin) { x.globalAlpha = PARLAK[zemin.p.gor] ?? .5; altta(() => x.drawImage(k.parlak, y.X, y.Y, y.w, y.h)); }
+      l.forEach(({ q, z, yer, yol }, i) => {
+        if (!q) return; x.save(); x.beginPath(); yol(); x.clip(); for (const n of l.slice(i + 1)) if (n.z) { x.beginPath(); x.rect(-W, -H, W * 3, H * 3); n.yol(); x.clip('evenodd'); }
+        x.globalAlpha = PARLAK[q.p.gor] ?? .5; if (yer || z?.der) x.drawImage(k.parlak, y.X, y.Y, y.w, y.h); else { q.yan ||= yansima(q, s, k.parlak); koy(q.yan, q, z); } x.restore();
+      });
       x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; const im = o.nok >= 0 && y.w > W * 1.2 && yakin.get(`${o.oda}-d${o.nok + 1}`)?.im;
       if (im) {
         const [a, b] = s.detay[o.nok], w = y.w / YAKIN, h = y.h / YAKIN, X = y.X + a * y.w - w / 2, Y = y.Y + b * y.h - h / 2, r = [Math.ceil(X) + 1, Math.ceil(Y) + 1, Math.floor(w) - 3, Math.floor(h) - 3];
@@ -198,5 +251,5 @@ void main(){float X=(gl_FragCoord.x-g.z)/g.y,Y=max((g.x-gl_FragCoord.y-g.w)/g.y,
     }
     o.S = S / d; o.X = (y.X + y.w / 2) / d; o.Y = y.Y / d; o.c = y.c; return busy;
   }
-  return { P, PAT, SC, ebat, fmt, can, defPat, draw, swatch, load, mk, sahne, yerles, imgs, nokta, detay, karolu, YAKIN };
+  return { P, PAT, SC, BOL, cevre, ebat, fmt, can, defPat, draw, swatch, load, mk, sahne, yerles, imgs, nokta, detay, karolu, YAKIN };
 })();
