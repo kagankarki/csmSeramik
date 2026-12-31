@@ -80,7 +80,7 @@
   function bolGit(k) { if (!o) return; const s = SC[o.oda], b = cv.getBoundingClientRect(), p = K.cevre(o.oda, k).map(q => q.map(v => Math.max(0, Math.min(1, v)))), a = i => Math.max(...p.map(q => q[i])) - Math.min(...p.map(q => q[i])), S = o.S / bk.z, [x, y] = merkez(k); const en = .8 * b.width / (a(0) * s.en * S), by = .8 * b.height / (a(1) * s.boy * S); git(x, y, Math.max(1.12, Math.min(2.3, en, Math.max(by, 1.7)))); }
   // Düğmeler sahneyle birlikte kayar; kadraj dışında kalan gizlenir, öteki düğmelerin altına girmez
   function nokYer() {
-    const s = SC[o.oda], k = cv.getBoundingClientRect(), dolu = ['yer', 'now', 'gezin', 'tumu'].map($).concat(document.querySelector('.arac')).filter(e => !e.hidden).map(e => { const r = e.getBoundingClientRect(); return [r.left - k.left, r.top - k.top, r.right - k.left, r.bottom - k.top]; });
+    const s = SC[o.oda], k = cv.getBoundingClientRect(), dolu = ['now', 'gezin', 'tumu'].map($).concat(document.querySelector('.arac')).filter(e => !e.hidden).map(e => { const r = e.getBoundingClientRect(); return [r.left - k.left, r.top - k.top, r.right - k.left, r.bottom - k.top]; });
     if ($('cer').classList.contains('var')) $('cer').firstElementChild.setAttribute('points', K.cevre(o.oda, $('cer').dataset.k).map(([x, y]) => `${(o.X + (x - .5) * s.en * o.S).toFixed(1)},${(o.Y + y * s.boy * o.S).toFixed(1)}`).join(' '));
     [...$('nok').children].forEach((b, i) => {
       const q = merkez(b.dataset.k), w = b.offsetWidth / 2 + 8, h = 26; let x = o.X + (q[0] - .5) * s.en * o.S, y = o.Y + q[1] * s.boy * o.S; const orta = asil(b.dataset.k) === st.yer || x < 14 || x > k.width - 14 || y < 0 || y > k.height;
@@ -89,6 +89,8 @@
       b.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; b.classList.toggle('orda', orta); b.tabIndex = orta ? -1 : 0; if (!orta) dolu.push([x - w, y - h, x + w, y + h]);
     });
   }
+  // Telefonda bilgi kartı görüntünün altına iner, mekânın üstünü kapatmaz
+  { const m = matchMedia('(max-width:900px)'), f = () => m.matches ? $('stage').after($('now')) : $('gezin').before($('now')); f(); m.addEventListener('change', f); }
   $('nok').addEventListener('click', e => { const b = e.target.closest('button'); if (b) yerSec(asil(b.dataset.k), st.oda, true); }); $('tumu').addEventListener('click', () => { git(o.c[0], o.c[1], 1); $('yakin').focus({ preventScroll: true }); });
   $('yakin').addEventListener('click', () => yakYumusak(1.4)); $('uzak').addEventListener('click', () => yakYumusak(1 / 1.4));
   $('gezin').addEventListener('keydown', e => { const y = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key]; if (y) { e.preventDefault(); kay(...y); } });

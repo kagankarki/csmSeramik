@@ -241,7 +241,7 @@ void main(){float X=(gl_FragCoord.x-g.z)/g.y,Y=max((g.x-gl_FragCoord.y-g.w)/g.y,
       x.globalCompositeOperation = 'multiply'; x.drawImage(k.isik, y.X, y.Y, y.w, y.h); x.globalCompositeOperation = 'screen';
       l.forEach(({ q, z, yer, yol }, i) => {
         if (!q) return; x.save(); x.beginPath(); yol(); x.clip(); for (const n of l.slice(i + 1)) if (n.z) { x.beginPath(); x.rect(-W, -H, W * 3, H * 3); n.yol(); x.clip('evenodd'); }
-        x.globalAlpha = PARLAK[q.p.gor] ?? .5; if (yer || z?.der) x.drawImage(k.parlak, y.X, y.Y, y.w, y.h); else { q.yan ||= yansima(q, s, k.parlak); koy(q.yan, q, z); } x.restore();
+        x.globalAlpha = (PARLAK[q.p.gor] ?? .5) * (z?.der < 0 ? .35 : 1); if (yer || z?.der) x.drawImage(k.parlak, y.X, y.Y, y.w, y.h); else { q.yan ||= yansima(q, s, k.parlak); koy(q.yan, q, z); } x.restore();
       });
       x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; const im = o.nok >= 0 && y.w > W * 1.2 && yakin.get(`${o.oda}-d${o.nok + 1}`)?.im;
       if (im) {
