@@ -87,6 +87,7 @@ window.URUNLER = [
   {"id": "pudra", "ad": "Pudra", "marka": "", "w": 10, "h": 10, "renk": "Pembe", "gor": "Düz", "n": 5, "c": "#d6b4aa"},
   {"id": "melbourne-siyah", "ad": "Melbourne Siyah", "marka": "Ege Seramik", "w": 10, "h": 10, "renk": "Siyah", "gor": "Düz", "n": 5, "c": "#29292b"},
   {"id": "star-gri", "ad": "Star Gri", "marka": "Ege Seramik", "w": 10, "h": 10, "renk": "Gri", "gor": "Taş ve beton", "n": 4, "c": "#b8b3af"},
+  {"id": "mojacar-mix", "ad": "Mojacar Mix", "marka": "Ege Seramik", "w": 10, "h": 10, "renk": "Gri", "gor": "Desenli", "n": 1, "c": "#a9a9aa"},
   {"id": "ral-9016-5x5", "ad": "RAL 9016 Beyaz", "marka": "", "w": 5, "h": 5, "renk": "Beyaz", "gor": "Sırlı", "n": 6, "c": "#ecede8"},
   {"id": "cimen-yesili", "ad": "Çimen Yeşili", "marka": "", "w": 5, "h": 5, "renk": "Yeşil", "gor": "Sırlı", "n": 6, "c": "#4c7936"},
   {"id": "antic-moss", "ad": "Atelier Moss Glossy", "marka": "", "w": 7.5, "h": 30, "renk": "Yeşil", "gor": "Sırlı", "n": 6, "c": "#364a39"},
