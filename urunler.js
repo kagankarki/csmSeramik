@@ -49,7 +49,7 @@ window.URUNLER = [
   {"id": "solo", "ad": "Solo Beyaz", "marka": "Ege Seramik", "w": 45, "h": 45, "renk": "Beyaz", "gor": "Terrazzo", "n": 1, "c": "#beb8b3"},
   {"id": "solo-siyah", "ad": "Solo Siyah", "marka": "Ege Seramik", "w": 45, "h": 45, "renk": "Siyah", "gor": "Terrazzo", "n": 1, "c": "#515351"},
   {"id": "toscana-cotto", "ad": "Toscana Cotto", "marka": "Ege Seramik", "w": 45, "h": 45, "renk": "Kahve", "gor": "Taş ve beton", "n": 1, "c": "#b67a4e"},
-  {"id": "canzone", "ad": "Canzone Kahve", "marka": "Ege Seramik", "w": 33, "h": 33, "renk": "Kahve", "gor": "Desenli", "n": 1, "c": "#89857f"},
+  {"id": "canzone", "ad": "Canzone Kahve", "marka": "Ege Seramik", "w": 33, "h": 33, "renk": "Kahve", "gor": "Desenli", "n": 1, "c": "#d5cec5"},
   {"id": "halikarnas-bej-mix", "ad": "Halikarnas Bej Mix", "marka": "Ege Seramik", "w": 33, "h": 33, "renk": "Karışık", "gor": "Desenli", "n": 1, "c": "#ebdecf"},
   {"id": "canzone-antrasit", "ad": "Canzone Antrasit", "marka": "Ege Seramik", "w": 33, "h": 33, "renk": "Gri", "gor": "Desenli", "n": 1, "c": "#76604f"},
   {"id": "troas-pera-kahve", "ad": "Troas Pera Kahve", "marka": "Ege Seramik", "w": 33, "h": 33, "renk": "Kahve", "gor": "Desenli", "n": 1, "c": "#d6d2cc"},
