@@ -11,8 +11,8 @@ SEC = set(sys.argv[2:])
 TMP = tempfile.mkdtemp()
 
 # tür: (en, boy, yüz sayısı, cm başına piksel)
-OLCU = {'verano': (10, 30, 4, 16), 'uzun': (7.5, 30, 5, 16), 'on': (10, 10, 5, 20), 'bes': (5, 5, 6, 30), 'metro': (10, 20, 3, 20), 'cubuk': (10, 100, 3, 9), 'altmis': (60, 60, 1, 9), 'plaka': (60, 120, 1, 8)}
-# ad: (ölçü, yüzey, renk)   yüzey: firca (el yapımı sır), parlak, mat, pah (eğik kenarlı), yarim (yarım yuvarlak bar çubuğu), mermer
+OLCU = {'verano': (10, 30, 4, 16), 'uzun': (7.5, 30, 5, 16), 'on': (10, 10, 5, 20), 'bes': (5, 5, 6, 30), 'metro': (10, 20, 3, 20), 'cubuk': (10, 100, 3, 9), 'altmis': (60, 60, 1, 9)}
+# ad: (ölçü, yüzey, renk)   yüzey: firca (el yapımı sır), parlak, mat, pah (eğik kenarlı), yarim (yarım yuvarlak bar çubuğu)
 L = {
     'verano-acik-gri': ('verano', 'firca', '#c8c8c5'), 'verano-antrasit': ('verano', 'firca', '#464648'), 'verano-bronz': ('verano', 'firca', '#532a17'), 'verano-beyaz': ('verano', 'firca', '#e6e5e1'),
     'verano-cotto': ('verano', 'firca', '#91573f'), 'verano-kestane': ('verano', 'firca', '#47251c'), 'verano-kirmizi': ('verano', 'firca', '#80141b'), 'verano-krem': ('verano', 'firca', '#c6c0b6'),
@@ -24,7 +24,7 @@ L = {
     'havuz-lacivert': ('on', 'parlak', '#383f8f'), 'melbourne-siyah': ('on', 'mat', '#29292b'), 'pudra': ('on', 'mat', '#d6b4a9'), 'ral-9016-5x5': ('bes', 'parlak', '#f1f1ea'), 'cimen-yesili': ('bes', 'parlak', '#4c7a36'),
     'bar-yesil': ('cubuk', 'yarim', '#0f6a49'), 'bar-bordo': ('cubuk', 'yarim', '#5e1322'), 'bar-gece-mavisi': ('cubuk', 'yarim', '#15254f'), 'bar-turkuaz': ('cubuk', 'yarim', '#0d8a8f'),
     'bar-kirmizi': ('cubuk', 'yarim', '#b0151c'), 'bar-beyaz': ('cubuk', 'yarim', '#eeede8'), 'bar-sari': ('cubuk', 'yarim', '#dea41c'), 'bar-krem': ('cubuk', 'yarim', '#e4dac0'),
-    'pro-tech-gri': ('altmis', 'mat', '#c3c4c3'), 'panorama-gri': ('plaka', 'mermer', '#d9d5ce'), 'travertino-gri': ('plaka', 'mermer', '#ded9d3'),
+    'pro-tech-gri': ('altmis', 'mat', '#c3c4c3'),
 }
 RENK_TAHMIN = ['metro-deep-blue', 'atelier-amber', 'atelier-lava', 'atelier-cotto', 'atelier-rose', 'bumpy-burgundy', 'pudra', 'cimen-yesili', 'melbourne-siyah'] + [k for k in L if k.startswith('bar-')]
 
@@ -76,31 +76,12 @@ def sahne(z, c, parlak, pc):
     im = bpy.data.images.load(r.filepath); im.colorspace_settings.name = 'Non-Color'; u = np.empty(W * H * 4, np.float32); im.pixels.foreach_get(u); return u.reshape(H, W, 4)[::-1, :, :3]
 
 
-def mermer(ad, pc, r):
-    """İki mermerin deseni: bükülmüş katmanlar, bulutlar, ince çatlaklar. Renkler üretici görselinden ölçüldü."""
-    W, H = 60 * pc, 120 * pc; pal = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in ({'panorama-gri': ['#aba594', '#c3bdab', '#d3cfc4', '#dad6d0', '#e0dedb', '#f0eee9'], 'travertino-gri': ['#beb3ab', '#d0c8c1', '#dad5cf', '#dfdad4', '#e4dfda', '#f2eee9']}[ad])], float)
-    pan = ad == 'panorama-gri'; Y, X = np.mgrid[0:H, 0:W].astype(float); P = lambda *s, e=None: puslu(r, H, W, tuple(pc * k for k in s), e)
-    bx, by = P(16, 9) * 7 * pc + P(4, 3) * 1.6 * pc, P(16, 9) * 7 * pc + P(4, 3) * 1.6 * pc
-    def kay(a): i = np.clip(Y + by, 0, H - 1).astype(int); j = np.clip(X + bx, 0, W - 1).astype(int); return a[i, j]
-    # katman yönü: portre karoda damarlar boyuna akar
-    kat = kay(P(18, 1.1, e=.35 if pan else .12)) * .5 + kay(P(7, .5, e=.35 if pan else .12)) * .3; bulut = P(11, 7) * .7 + P(3, 2.2) * .35 + P(.8, .7) * .22; ince = P(.18, .14) * .2 + r.standard_normal((H, W)) * .07
-    v = bulut * (.85 if pan else .55) + kat * (.75 if pan else .8) + ince * 1.5; v = (v - v.mean()) / v.std()
-    sira = np.clip(.5 + v * .2, 0, 1); c = np.stack([np.interp(sira, [0, .12, .34, .55, .76, 1], pal[:, i]) for i in range(3)], -1)
-    def damar(a, kal): return np.exp(-(np.abs(a) / np.hypot(*np.gradient(a)) / kal) ** 2)
-    var = np.clip(P(9, 6) * .8 - .1, 0, 1)[..., None]; beyaz = damar(kay(P(9, 5)), .22 * pc)[..., None] * var; koyu = damar(kay(P(7, 6)) + .06 * P(.5, .5), .07 * pc)[..., None] * np.clip(P(7, 5) * .9 - .35, 0, 1)[..., None]
-    sari = np.clip(P(10, 6) - .5, 0, 1)[..., None]; c = c * (1 - sari * ((.0, .012, .05) if pan else (-.004, .014, .012)))
-    c = c * (1 - .65 * beyaz) + pal[5] * .65 * beyaz; c = c * (1 - .5 * koyu) + pal[0] * .62 * .5 * koyu
-    return np.clip(c, 0, 255).astype(np.uint8)
-
-
 for ad, (o, tur, renk) in L.items():
     if SEC and ad not in SEC: continue
     w, h, n, pc = OLCU[o]; r = np.random.default_rng(zlib.crc32(ad.encode()))
-    if tur == 'mermer': a = mermer(ad, pc, r)
-    else:
-        zt = [yuz(tur, w, h, pc, r) for _ in range(n)]; z = np.hstack([q[0] for q in zt]); t = np.hstack([q[1] for q in zt])[..., None]; hed = dogrusal(renk)
-        taban = np.clip(hed * np.clip(t, .3, 1.5), .002, .93); a = sahne(z, taban, tur != 'mat', pc).astype(float)
-        # Görüntünün ortancası ölçülen renge getirilir; sır parlaması üstte kalır
-        for _ in range(3): a = a * (hed / np.maximum(np.median(a.reshape(-1, 3), 0), 1e-4))
-        k = .8; a = np.where(a > k, k + (1 - k) * (1 - np.exp(-(a - k) / (1 - k) * .6)), a); a = np.where(a <= .0031308, a * 12.92, 1.055 * np.clip(a, 1e-6, 1) ** (1 / 2.4) - .055); a = (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)
+    zt = [yuz(tur, w, h, pc, r) for _ in range(n)]; z = np.hstack([q[0] for q in zt]); t = np.hstack([q[1] for q in zt])[..., None]; hed = dogrusal(renk)
+    taban = np.clip(hed * np.clip(t, .3, 1.5), .002, .93); a = sahne(z, taban, tur != 'mat', pc).astype(float)
+    # Görüntünün ortancası ölçülen renge getirilir; sır parlaması üstte kalır
+    for _ in range(3): a = a * (hed / np.maximum(np.median(a.reshape(-1, 3), 0), 1e-4))
+    k = .8; a = np.where(a > k, k + (1 - k) * (1 - np.exp(-(a - k) / (1 - k) * .6)), a); a = np.where(a <= .0031308, a * 12.92, 1.055 * np.clip(a, 1e-6, 1) ** (1 / 2.4) - .055); a = (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)
     Image.fromarray(a).save(os.path.join(CIKTI, ad + '.jpg'), quality=86, optimize=True); print('TAMAM', ad, a.shape[1::-1], flush=True)

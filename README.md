@@ -7,7 +7,7 @@ Statik site, derleme adımı yok. Vercel'de **Framework Preset: Other** seçip o
 - `logo/` – csmseramik.com'daki logo: üst çubuk, altbilgi ve sekme ikonu; `logo/ref/` referans logoları (csmseramik.com'daki toplu görselden kesildi)
 - `urunler.js` – ürün listesi (ad, marka, ebat, renk)
 - Ürün gizleme: `urunler.js` içinde `"gizli": 1` olan ürün silinmez ama hiçbir yerde görünmez. Liste mağazanın stok dosyasındaki ürünlerdir; eski ürünler gizlidir. Değişiklikten sonra `araclar/` adımlarını çalıştırın.
-- `blender/karolar.py` – temiz fotoğrafı olmayan karoların (Verano, metro, Atelier, düz renkler, bar çubukları, Panorama ve Travertino Gri) modeli; `karo/` dosyalarını üretir. Rengi tahmin olanlar `RENK_TAHMIN` listesindedir.
+- `blender/karolar.py` – temiz fotoğrafı olmayan karoların (Verano, metro, Atelier, düz renkler, bar çubukları) modeli; `karo/` dosyalarını üretir. Rengi tahmin olanlar `RENK_TAHMIN` listesindedir.
 - `karo/` – ürün fotoğraflarından düzleştirilmiş karo yüzleri (`<id>.jpg`, `n` adet yan yana)
 - `karo.js` – karo çizimi, döşeme düzenleri, render katmanlarının birleştirilmesi
 - `app.js` – stüdyo, katalog, teklif listesi, uygulama galerisi, Mainzu, kataloglar, form
