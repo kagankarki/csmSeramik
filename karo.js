@@ -96,32 +96,21 @@ window.K = (() => {
     masam: { ad: 'Masa altı', y: 'zemin', ana: 'zemin', bak: 'mutfak-zemin', x: [-165, -10], f: [66, 196], cita: 1 },
     arka: { ad: 'Tezgâh arkası', y: 'duvar', ana: 'arka', bak: 'bar-arka', x: [-500, 500], h: [30, 390], der: -159.5 },
     eviyeb: { ad: 'Eviye arkası', y: 'duvar', ana: 'arka', bak: 'bar-arka', x: [30, 114], h: [70, 330], cita: 1 },
-    tabure: { ad: 'Tabure altı', y: 'zemin', ana: 'zemin', bak: 'bar-zemin', x: [-420, 420], f: [0, 92], cita: 1 }
+    tabure: { ad: 'Tabure altı', y: 'zemin', ana: 'zemin', bak: 'bar-zemin', x: [-350, 350], f: [0, 92], cita: 1 }
   };
   const YAKIN = 2.2, SC = {
-    banyo: { ad: 'Banyo duvarı', bol: ['kuvet', 'dus', 'dusz'], yerler: { duvar: [0.348, 0.327], zemin: [0.317, 0.886] }, detay: [[0.27, 0.45], [0.5, 0.68], [0.745, 0.45]], en: 660, boy: 371.25, taban: 296.25, duvar: [0, 296.25], goz: 120, uzak: 700, odak: .7, genis: .5 },
-    salon: { ad: 'Salon duvarı', bol: ['tv', 'somine', 'sominez'], yerler: { duvar: [0.542, 0.383], zemin: [0.387, 0.869] }, detay: [[0.32, 0.5], [0.72, 0.68]], en: 640, boy: 360, duvar: [0, 288], taban: 288, goz: 120, uzak: 700, odak: .62, genis: .5 },
-    mutfak: { ad: 'Mutfak tezgâh arkası', bol: ['ocak', 'eviye'], yerler: { duvar: [.17, .5] }, detay: [[.38, .74], [.7, .74]], en: 280, boy: 157.5, duvar: [0, 131.5], sifir: 219.5, goz: 135, uzak: 420, odak: .5, genis: .5 },
-    bar: { ad: 'Bar önü', bol: ['arka', 'tabure'], yerler: { duvar: [.36, .64], zemin: [.62, .96] }, detay: [[.7, .42], [.36, .773]], en: 450, boy: 253.1, duvar: [124, 229.1], taban: 229.1, goz: 140, uzak: 600, odak: .62, genis: .5 },
-    'bar-arka': { ad: 'Bar tezgâh arkası', bol: ['eviyeb'], yerler: { duvar: [.32, .5] }, detay: [[.5, .24], [.27, .74], [.76, .74]], en: 320, boy: 180, duvar: [0, 167], sifir: 258, goz: 150, uzak: 460, odak: .36, genis: .5 },
-    'banyo-zemin': { ad: 'Banyo zemini', bol: ['kuvet', 'dus', 'dusz'], yerler: { duvar: [0.361, 0.222], zemin: [0.379, 0.772] }, detay: [[0.26, 0.35], [0.5, 0.45], [0.76, 0.35]], en: 720, boy: 405, duvar: [0, 240], taban: 240, goz: 160, uzak: 640, odak: .6, genis: .5 },
-    'salon-zemin': { ad: 'Salon zemini', bol: ['hali'], yerler: { duvar: [0.565, 0.14], zemin: [0.76, 0.822] }, detay: [[0.46, 0.35], [0.43, 0.62], [0.75, 0.45]], en: 620, boy: 348.75, duvar: [0, 188.75], taban: 188.75, goz: 160, uzak: 580, odak: .45, genis: .5 },
-    'teras-zemin': { ad: 'Teras zemini', bol: ['barbeku', 'oturma'], yerler: { duvar: [.633, .31], zemin: [.8, .75] }, detay: [[.42, .26], [.4, .58], [.773, .3]], en: 520, boy: 292.5, duvar: [77.5, 127.5], taban: 127.5, goz: 165, uzak: 540, boya: '#f0ebe1', odak: .55, genis: .5 },
-    'balkon-zemin': { ad: 'Balkon zemini', bol: ['masab'], yerler: { duvar: [.24, .37], zemin: [.8, .8] }, detay: [[.46, .36], [.773, .4]], en: 420, boy: 236.25, duvar: [71.25, 106.25], taban: 106.25, goz: 160, uzak: 480, boya: '#e4dfd5', odak: .48, genis: .5 },
-    'mutfak-zemin': { ad: 'Mutfak zemini', bol: ['ocak', 'eviye', 'masam'], yerler: { zemin: [.62, .7] }, detay: [[.27, .36], [.66, .24]], en: 460, boy: 258.75, duvar: [0, 108.75], taban: 108.75, goz: 160, uzak: 500, odak: .5, genis: .5 },
-    'bar-zemin': { ad: 'Kafe zemini', bol: ['arka', 'tabure'], yerler: { duvar: [.55, .25], zemin: [.62, .8] }, detay: [[.27, .5], [.64, .32]], en: 520, boy: 292.5, duvar: [27.5, 132.5], taban: 132.5, goz: 165, uzak: 540, odak: .5, genis: .5 },
+    banyo: { ad: 'Banyo duvarı', bol: ['kuvet', 'dus', 'dusz'], yerler: { duvar: [0.375, 0.222], zemin: [0.29, 0.74] }, detay: [[0.3, 0.42], [0.53, 0.55], [0.72, 0.42]], en: 880, boy: 495, duvar: [35, 305], taban: 305, goz: 145, uzak: 740, ic: 345, tavan: 270, olc: [0, 270, 'Duvar yüksekliği'], odak: .5, genis: .5 },
+    salon: { ad: 'Salon duvarı', bol: ['tv', 'somine', 'sominez'], yerler: { duvar: [0.227, 0.273], zemin: [0.403, 0.74] }, detay: [[0.35, 0.45], [0.7, 0.55]], en: 880, boy: 495, duvar: [35, 305], taban: 305, goz: 145, uzak: 740, ic: 345, tavan: 270, olc: [0, 270, 'Duvar yüksekliği'], odak: .5, genis: .5 },
+    mutfak: { ad: 'Mutfak tezgâh arkası', bol: ['ocak', 'eviye'], yerler: { duvar: [0.216, 0.423], zemin: [0.359, 0.819] }, detay: [[0.36, 0.5], [0.63, 0.5]], en: 740, boy: 416.25, duvar: [26.25, 208.25], taban: 296.25, goz: 145, uzak: 680, ic: 310, tavan: 270, olc: [90, 150, 'Tezgâh ile dolap arası'], odak: .5, genis: .5 },
+    bar: { ad: 'Bar önü', bol: ['arka', 'tabure'], yerler: { duvar: [0.5, 0.51], zemin: [0.691, 0.753] }, detay: [[0.64, 0.4], [0.36, 0.4]], en: 860, boy: 483.75, duvar: [203.75, 308.75], taban: 308.75, goz: 150, uzak: 740, ic: 350, tavan: 290, olc: [0, 105, 'Bar önü yüksekliği'], odak: .5, genis: .5 },
+    'bar-arka': { ad: 'Bar tezgâh arkası', bol: ['eviyeb'], yerler: { duvar: [0.196, 0.578] }, detay: [[0.5, 0.3], [0.3, 0.6], [0.7, 0.6]], en: 560, boy: 315, duvar: [37, 237], sifir: 327, goz: 150, uzak: 560, ic: 245, tavan: 290, olc: [92, 290, 'Tezgâh üstü yüksekliği'], odak: .5, genis: .5 },
+    'banyo-zemin': { ad: 'Banyo zemini', bol: ['kuvet', 'dus', 'dusz'], yerler: { duvar: [0.38, 0.179], zemin: [0.282, 0.723] }, detay: [[0.3, 0.4], [0.53, 0.5], [0.72, 0.4]], en: 920, boy: 517.5, duvar: [17.5, 287.5], taban: 287.5, goz: 160, uzak: 740, ic: 345, tavan: 270, olc: [0, 270, 'Duvar yüksekliği'], odak: .5, genis: .5 },
+    'salon-zemin': { ad: 'Salon zemini', bol: ['hali'], yerler: { duvar: [0.554, 0.227], zemin: [0.713, 0.713] }, detay: [[0.3, 0.42], [0.47, 0.5], [0.7, 0.47]], en: 920, boy: 517.5, duvar: [17.5, 287.5], taban: 287.5, goz: 160, uzak: 740, ic: 345, tavan: 270, olc: [0, 270, 'Duvar yüksekliği'], odak: .5, genis: .5 },
+    'teras-zemin': { ad: 'Teras zemini', bol: ['barbeku', 'oturma'], yerler: { duvar: [0.193, 0.455], zemin: [0.733, 0.707] }, detay: [[0.35, 0.45], [0.62, 0.45]], en: 880, boy: 495, duvar: [205, 255], taban: 255, goz: 165, uzak: 740, boya: '#f0ebe1', olc: [0, 50, 'Parapet yüksekliği'], odak: .5, genis: .5 },
+    'balkon-zemin': { ad: 'Balkon zemini', bol: ['masab'], yerler: { duvar: [0.375, 0.485], zemin: [0.796, 0.719] }, detay: [[0.4, 0.45], [0.64, 0.45]], en: 760, boy: 427.5, duvar: [192.5, 227.5], taban: 227.5, goz: 160, uzak: 660, boya: '#e4dfd5', olc: [0, 35, 'Korkuluk altı yüksekliği'], odak: .5, genis: .5 },
+    'mutfak-zemin': { ad: 'Mutfak zemini', bol: ['ocak', 'eviye', 'masam'], yerler: { duvar: [0.256, 0.328], zemin: [0.722, 0.731] }, detay: [[0.38, 0.45], [0.62, 0.45]], en: 860, boy: 483.75, duvar: [8.75, 190.75], taban: 278.75, goz: 160, uzak: 720, ic: 310, tavan: 270, olc: [90, 150, 'Tezgâh ile dolap arası'], odak: .5, genis: .5 },
+    'bar-zemin': { ad: 'Kafe zemini', bol: ['arka', 'tabure'], yerler: { duvar: [0.5, 0.44], zemin: [0.709, 0.709] }, detay: [[0.38, 0.5], [0.64, 0.4]], en: 920, boy: 517.5, duvar: [182.5, 287.5], taban: 287.5, goz: 165, uzak: 740, ic: 350, tavan: 290, olc: [0, 105, 'Bar önü yüksekliği'], odak: .5, genis: .5 },
     ebat: { ad: 'Ebat', en: 660, boy: 260, ust: 0, alt: 230, odak: .5, genis: .5 }
-  };
-  // Eşyaların üstünde yazan yükseklikler, cm: [ad, x, duvardan uzaklık, alt, üst]. Modeldeki gerçek ölçülerdir (sahneler.py)
-  const BANYO = [['Lavabo tezgâhı', -122, 46, 0, 80], ['Küvet', 101, 62, 0, 59], ['Duşakabin', 235, 90, 0, 204]], BAR = [['Bar tezgâhı', -112, 12, 0, 111], ['Tabure', 71, 60, 0, 70]], OLCU = {
-    banyo: BANYO, 'banyo-zemin': BANYO, bar: BAR, 'bar-zemin': [...BAR, ['Masa', -78, 175, 0, 74], ['Sandalye', -184, 198, 0, 86]],
-    salon: [['Konsol', -17, 41, 0, 55], ['Şömine ağzı', 148, 35, 28, 78], ['Koltuk', 166, 95, 0, 88]],
-    'salon-zemin': [['Dolap', -212, 38, 0, 68], ['Abajur', -153, 36, 0, 100], ['Kanepe', 90, 30, 0, 88], ['Sehpa', 4, 172, 0, 37], ['Koltuk', 206, 112, 0, 88]],
-    'teras-zemin': [['Parapet', -292, 0, 0, 54], ['Kanepe', 61, 30, 0, 88], ['Sehpa', 3, 182, 0, 36], ['Barbekü tezgâhı', 226, 64, 0, 89]],
-    'balkon-zemin': [['Sandalye', -98, 110, 0, 86], ['Masa', 21, 102, 0, 72], ['Korkuluk', 0, 0, 0, 103]],
-    mutfak: [['Tezgâh ile dolap arası', 30, 0, 90, 150], ['Üst dolap', 124, 34, 150, 228]],
-    'mutfak-zemin': [['Tezgâh', 240, 66, 0, 90], ['Tezgâh ile dolap arası', 140, 0, 90, 150], ['Masa', -44, 112, 0, 74], ['Sandalye', -152, 152, 0, 86]],
-    'bar-arka': [['Tezgâh ile raf arası', 42, 0, 92, 191]]
   };
   const PARLAK = { 'Sırlı': 1, 'Bar çubuğu': 1, 'Düz': .12, Metro: 1, Mermer: .85, Desenli: .65, Terrazzo: .4, 'Ahşap': .12, 'Taş ve beton': .12 };
   const katman = new Map();
@@ -192,7 +181,7 @@ void main(){float X=(gl_FragCoord.x-g.z)/g.y,Y=max((g.x-gl_FragCoord.y-g.w)/g.y,
   const oran = (s, b) => s.uzak ? s.uzak / (s.uzak - (b.der || 0)) : 1, ufuk = s => (s.taban ?? s.sifir) - (s.goz || 0);
   function kose(s, b) {
     if (b.y === 'zemin') { const n = f => { const k = s.uzak / (s.uzak - f); return [k, s.taban - s.goz + s.goz * k]; }, [a, A] = n(b.f[0]), [c, C] = n(b.f[1]); return [[b.x[0] * a, A], [b.x[1] * a, A], [b.x[1] * c, C], [b.x[0] * c, C]]; }
-    const k = oran(s, b), g = ufuk(s), z = s.taban ?? s.sifir, Y = h => g + (z - h - g) * k, [a, c] = b.x, [e, f] = b.h; return [[a * k, Y(f)], [c * k, Y(f)], [c * k, Y(e)], [a * k, Y(e)]];
+    const k = oran(s, b), g = ufuk(s), z = s.taban ?? s.sifir, Y = h => g + (z - h - g) * k, [a, c] = b.x, e = b.h[0], f = Math.min(b.h[1], s.tavan || 1e3); return [[a * k, Y(f)], [c * k, Y(f)], [c * k, Y(e)], [a * k, Y(e)]];
   }
   // Karolanan dikdörtgen: duvarda yalnız kadraja giren kısım
   function alan(s, b) {
@@ -213,10 +202,38 @@ void main(){float X=(gl_FragCoord.x-g.z)/g.y,Y=max((g.x-gl_FragCoord.y-g.w)/g.y,
     }
     return null;
   }
-  // Yükseklik çizgileri: [ad, cm, x, üst y, alt y], görüntünün oranı olarak
-  const olculer = oda => { const s = SC[oda], z = s.taban ?? s.sifir, g = ufuk(s); return OLCU[oda].map(([ad, x, d, a, b]) => { const k = s.uzak / (s.uzak - d), Y = h => (g + (z - h - g) * k) / s.boy; return [ad, b - a, x * k / s.en + .5, Y(b), Y(a)]; }); };
+  // ---- Ölçü çizgileri karoyu ölçer: duvarda dikey, zeminde yatay. Eşyanın kapatmadığı bir karo seçilir ----
+  // Sonuç: [{ad, cm, a: [x, y], b: [x, y], k: yüzey}] görüntünün oranı olarak; yuz: çizilen yüzeyler, secili: ölçüsü de yazılan yüzey
+  function olculer(oda, yuz, secili) {
+    const s = SC[oda], g = ufuk(s), z = s.taban ?? s.sifir, l = [], o = ([x, y]) => [x / s.en + .5, y / s.boy];
+    const no = sira(s), ust = no.filter(k => BOL[k] && k in yuz), kapali = (k, x, y) => ust.some(u => no.indexOf(u) > no.indexOf(k) && (BOL[u].y === 'zemin') === (k === 'zemin' || BOL[k]?.y === 'zemin') && icinde(kose(s, BOL[u]), x, y));
+    // Çizginin ne kadarı açıkta: 0-1
+    const acik = (k, a, b) => { let n = 0; for (let i = 0; i <= 8; i++) { const x = a[0] + (b[0] - a[0]) * i / 8, y = a[1] + (b[1] - a[1]) * i / 8, [u, v] = o([x, y]); if (u > .03 && u < .97 && v > .03 && v < .97 && karolu(oda, u, v) && !kapali(k, x, y)) n++; } return n / 9; };
+    const duz = (k, x, f) => { const q = s.uzak / (s.uzak - f); return [x * q, g + s.goz * q]; }, dik = (k, x, y) => { const q = BOL[k] ? oran(s, BOL[k]) : 1; return [x * q, g + (y - g) * q]; };
+    for (const k in yuz) {
+      const q = yuz[k], b = BOL[k], yer = b ? b.y === 'zemin' : k === 'zemin', w = s.ic || s.en / 2 - 20, R = b ? alan(s, b) : yer ? { x: -w, y: 0, w: 2 * w, h: derin(s) } : { x: -w, y: s.duvar[0], w: 2 * w, h: s.duvar[1] - s.duvar[0] }, al = [];
+      if (q?.list) {
+        // Karonun o yöndeki boyu; çapraz dizilişte karonun kendi uzun kenarı ölçülür
+        const p = q.p, mx = R.x + R.w * (yer ? .5 : .62), my = yer ? R.y + Math.min(R.h * .55, 300) : R.y + R.h * .5; let iyi = null, puan = -1; const uz = t => Math.hypot(t.x - mx, (t.y - my) * 1.3);
+        for (const t of [...q.list].sort((a, b) => uz(a) - uz(b)).slice(0, 500)) {
+          const c = Math.abs(Math.cos(t.r)), yan = c < .1, eg = !yan && c < .9, W = yan ? p.h : p.w, H = yan ? p.w : p.h; let A, B, cm;
+          if (eg) { const e = p.h / 2, sx = Math.sin(t.r) * e, sy = -Math.cos(t.r) * e; A = [t.x + sx, t.y + sy]; B = [t.x - sx, t.y - sy]; cm = p.h; }
+          else if (yer) { A = [t.x - W / 2, t.y]; B = [t.x + W / 2, t.y]; cm = W; } else { A = [t.x, t.y - H / 2]; B = [t.x, t.y + H / 2]; cm = H; }
+          if ([A, B].some(([x, y]) => x < R.x - .5 || x > R.x + R.w + .5 || y < R.y - .5 || y > R.y + R.h + .5)) continue;
+          const u = (yer ? duz : dik)(k, ...A), v = (yer ? duz : dik)(k, ...B), m = acik(k, u, v); if (m > puan) { puan = m; iyi = [u, v, cm, m, eg]; } if (m === 1) break;
+        }
+        if (iyi && iyi[3] > .6) { const [u, v] = iyi[0][yer ? 0 : 1] <= iyi[1][yer ? 0 : 1] ? iyi : [iyi[1], iyi[0]]; l.push({ ad: yer && !iyi[4] ? 'Karo eni' : 'Karo boyu', cm: iyi[2], a: o(u), b: o(v), k }); }
+      }
+      if (k !== secili) continue;
+      // Seçili yüzeyin kendi ölçüsü: duvarda yükseklik, zeminde en
+      if (yer) { const y0 = R.y + R.h * .2, y1 = b ? R.y + R.h : Math.min(R.h, s.uzak * (1 - R.w / (s.en * .93))); for (let i = 0; i < 9; i++) { const f = y1 - (y1 - y0) * i / 9, u = duz(k, R.x, f), v = duz(k, R.x + R.w, f); al.push([acik(k, u, v) - i * .02, u, v]); } if (R.w > s.en * .93) al.length = 0; }
+      else { const [h0, h1] = b ? [Math.max(b.h[0], k === 'eviyeb' ? 92 : ['ocak', 'eviye'].includes(k) ? 90 : 0), ['ocak', 'eviye'].includes(k) ? 150 : Math.min(b.h[1], s.tavan || 1e3)] : s.olc; for (let i = 0; i < 25; i++) { const x = R.x + R.w * (.03 + .94 * i / 24), u = dik(k, x, z - h1), v = dik(k, x, z - h0); al.push([acik(k, u, v) + Math.abs(i - 12) * .004, u, v, h1 - h0]); } }
+      al.sort((a, b) => b[0] - a[0]); if (al[0] && al[0][0] > .45) l.push({ ad: b ? (yer ? `${b.ad} eni` : `${b.ad} yüksekliği`) : yer ? 'Zemin eni' : s.olc[2], cm: Math.round(al[0][3] ?? R.w), a: o(al[0][1]), b: o(al[0][2]), k, tum: 1 });
+    }
+    return l;
+  }
   // Yüzeyin görüntüdeki köşeleri (0-1)
-  const cevre = (oda, k) => { const s = SC[oda], o = p => p.map(([x, y]) => [x / s.en + .5, y / s.boy]); if (BOL[k] && s.bol.includes(k)) return o(kose(s, BOL[k])); const [a, b] = k === 'zemin' ? [s.taban, s.boy] : s.duvar; return o([[-s.en / 2, a], [s.en / 2, a], [s.en / 2, b], [-s.en / 2, b]]); };
+  const cevre = (oda, k) => { const s = SC[oda], o = p => p.map(([x, y]) => [x / s.en + .5, y / s.boy]); if (BOL[k] && s.bol.includes(k)) return o(kose(s, BOL[k])); const [a, b] = k === 'zemin' ? [s.taban, s.boy] : s.duvar; const w = s.ic || s.en / 2, q = k === 'zemin' ? s.uzak / (s.uzak - derin(s)) : 1; return o([[-w, a], [w, a], [w * q, b], [-w * q, b]]); };
 
   // Görüntüdeki noktada (0-1) karo mu, eşya mı var
   function karolu(oda, x, y) { const k = sahne(oda); if (!k.on) return true; if (!k.dolu) { const c = mk(192, 108), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(k.on, 0, 0, 192, 108); k.dolu = g.getImageData(0, 0, 192, 108).data; } const a = Math.min(191, Math.max(0, x * 192 | 0)), b = Math.min(107, Math.max(0, y * 108 | 0)); return k.dolu[(b * 192 + a) * 4 + 3] < 128; }

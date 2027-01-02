@@ -72,7 +72,6 @@
   const merkez = k => { const y = SC[o.oda].yerler[k]; if (y) return y; const p = K.cevre(o.oda, k), m = i => { const l = p.map(q => Math.max(.02, Math.min(.98, q[i]))); return (Math.min(...l) + Math.max(...l)) / 2; }; return [m(0), m(1)]; };
   function nokKur() {
     if ($('nok').dataset.o === o.oda) return; $('nok').dataset.o = o.oda; const s = SC[o.oda], l = [...s.bol, ...Object.keys(s.yerler)].filter(k => ODA[st.oda].yer[asil(k)]);
-    const ol = K.olculer(o.oda); $('olc').innerHTML = ol.map(q => `<i></i><b><span>${q[0]} </span>${q[1]} cm</b>`).join(''); $('olc').setAttribute('aria-label', 'Yükseklikler: ' + ol.map(q => `${q[0]} ${q[1]} cm`).join(', '));
     $('nok').innerHTML = l.map(k => { const ad = ODA[st.oda].yer[asil(k)]; return `<button type="button" data-k="${k}" aria-label="${ad}, buranın karosunu seçin"><i></i>${ad}</button>`; }).join('');
   }
   // Seçilen bölümün sınırı kısa süre parlar
@@ -83,16 +82,17 @@
   function nokYer() {
     const s = SC[o.oda], k = cv.getBoundingClientRect(), dolu = ['now', 'gezin', 'tumu'].map($).concat(document.querySelector('.arac')).filter(e => !e.hidden).map(e => { const r = e.getBoundingClientRect(); return [r.left - k.left, r.top - k.top, r.right - k.left, r.bottom - k.top]; });
     if ($('cer').classList.contains('var')) $('cer').firstElementChild.setAttribute('points', K.cevre(o.oda, $('cer').dataset.k).map(([x, y]) => `${(o.X + (x - .5) * s.en * o.S).toFixed(1)},${(o.Y + y * s.boy * o.S).toFixed(1)}`).join(' '));
-    // Yükseklik çizgileri ve yazıları; karo düğmeleri bunların üstüne binmez
-    if (!$('olc').hidden) { const ks = $('olc').children, yz = []; K.olculer(o.oda).forEach((q, i) => {
-      const c = ks[i * 2], b = ks[i * 2 + 1], x = o.X + (q[2] - .5) * s.en * o.S, u = o.Y + q[3] * s.boy * o.S, a = o.Y + q[4] * s.boy * o.S, w = b.offsetWidth / 2 + 3, h = b.offsetHeight / 2 + 2, yok = x < 6 || x > k.width - 6 || a < 12 || u > k.height - 6; c.hidden = b.hidden = yok; if (yok) return;
-      const X = Math.max(w, Math.min(k.width - w, x)); let y = Math.max(h, u - h - 1); for (let t = 0; t < 3; t++) for (const r of [...dolu, ...yz]) if (X + w > r[0] && X - w < r[2] && y + h > r[1] && y - h < r[3]) y = r[1] - h > h ? r[1] - h : r[3] + h;
-      c.style.transform = `translate(${x}px,${u}px)`; c.style.height = `${a - u}px`; b.style.transform = `translate(${X}px,${y}px) translate(-50%,-50%)`; yz.push([X - w, y - h, X + w, y + h]);
+    // Ölçü çizgileri ve yazıları; karo düğmeleri bunların üstüne binmez
+    if (!$('olc').hidden && !o.olc && K.sahne(o.oda).hazir) { o.olc = K.olculer(o.oda, o.yuz, yuz()); $('olc').innerHTML = o.olc.map(q => `<i class="${q.tum ? 'tum' : ''}"></i><b class="${q.tum ? 'tum' : ''}"><span>${q.ad} </span>${fmt(q.cm)} cm</b>`).join(''); $('olc').setAttribute('aria-label', 'Ölçüler: ' + o.olc.map(q => `${q.ad} ${fmt(q.cm)} cm`).join(', ')); }
+    if (!$('olc').hidden) { const ks = $('olc').children, yz = []; (o.olc || []).forEach((q, i) => {
+      const c = ks[i * 2], b = ks[i * 2 + 1], [x0, y0, x1, y1] = [q.a, q.b].flatMap(([x, y]) => [o.X + (x - .5) * s.en * o.S, o.Y + y * s.boy * o.S]), x = (x0 + x1) / 2, dikey = Math.abs(y1 - y0) > Math.abs(x1 - x0), yok = Math.max(x0, x1) < 6 || Math.min(x0, x1) > k.width - 6 || Math.max(y0, y1) < 6 || Math.min(y0, y1) > k.height - 6 || x < 0 || x > k.width; c.hidden = b.hidden = yok; if (yok) return; const w = b.offsetWidth / 2 + 3, h = b.offsetHeight / 2 + 2, u = dikey ? Math.max(0, Math.min(y0, y1)) : y0;
+      const X = Math.max(w, Math.min(k.width - w, x)); let y = Math.max(h, u - h - 1); for (let t = 0; t < 6; t++) for (const r of [...dolu, ...yz]) if (X + w > r[0] && X - w < r[2] && y + h > r[1] && y - h < r[3]) y = r[1] - h > h ? r[1] - h : r[3] + h;
+      c.style.width = `${Math.hypot(x1 - x0, y1 - y0)}px`; c.style.transform = `translate(${x0}px,${y0}px) rotate(${Math.atan2(y1 - y0, x1 - x0)}rad)`; b.style.transform = `translate(${X}px,${y}px) translate(-50%,-50%)`; yz.push([X - w, y - h, X + w, y + h]); if (!q.tum) yz.push([Math.min(x0, x1) - 7, Math.min(y0, y1) - 7, Math.max(x0, x1) + 7, Math.max(y0, y1) + 7]);
     }); dolu.push(...yz); }
     [...$('nok').children].forEach((b, i) => {
       const q = merkez(b.dataset.k), w = b.offsetWidth / 2 + 8, h = 26; let x = o.X + (q[0] - .5) * s.en * o.S, y = o.Y + q[1] * s.boy * o.S; const orta = asil(b.dataset.k) === st.yer || x < 14 || x > k.width - 14 || y < 0 || y > k.height;
       x = Math.max(w, Math.min(k.width - w, x)); y = Math.max(h, Math.min(k.height - h, y));
-      for (let t = 0; t < 3; t++) for (const r of dolu) if (x + w > r[0] && x - w < r[2] && y + h > r[1] && y - h < r[3]) y = (r[1] + r[3]) / 2 < k.height / 2 ? r[3] + h : r[1] - h;
+      for (let t = 0; t < 6; t++) for (const r of dolu) if (x + w > r[0] && x - w < r[2] && y + h > r[1] && y - h < r[3]) y = (r[1] + r[3]) / 2 < k.height / 2 ? r[3] + h : r[1] - h;
       b.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; b.classList.toggle('orda', orta); b.tabIndex = orta ? -1 : 0; if (!orta) dolu.push([x - w, y - h, x + w, y + h]);
     });
   }

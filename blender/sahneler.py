@@ -29,42 +29,36 @@ CIKTI = sys.argv[4] if len(sys.argv) > 4 else os.path.join(KOK, 'sahne')
 TMP = tempfile.mkdtemp()
 R = random.Random(7)
 
-# en: karo düzleminde görüntü eni (m), alt: görüntünün alt kenarı (m)
+# Geniş açı şablonu: bütün mekânlar köşeden köşeye, yan duvarları ve tavanıyla görünür.
+# en: karo düzleminde görüntü eni (m), alt: görüntünün alt kenarı (m), ic: odanın yarı eni, tavan: yüksekliği (açık havada yok)
 AYAR = {
-    'banyo': dict(en=6.6, alt=-0.75, px=(1920, 1080), uzak=7.0, goz=1.2),
-    'mutfak': dict(en=2.8, alt=.62, px=(1920, 1080), uzak=4.2, goz=1.35),
-    'salon': dict(en=6.4, alt=-0.72, px=(1920, 1080), uzak=7.0, goz=1.2),
-    'bar-arka': dict(en=3.2, alt=.78, px=(1920, 1080), uzak=4.6, goz=1.5),
-    'salon-zemin': dict(en=6.2, alt=-1.6, px=(1920, 1080), uzak=5.8, goz=1.6),
-    'teras-zemin': dict(en=5.2, alt=-1.65, px=(1920, 1080), uzak=5.4, goz=1.65),
-    'balkon-zemin': dict(en=4.2, alt=-1.3, px=(1920, 1080), uzak=4.8, goz=1.6),
-    'bar': dict(en=4.5, alt=-.24, px=(1920, 1080), uzak=6.0, goz=1.4),
-    'banyo-zemin': dict(en=7.2, alt=-1.65, px=(1920, 1080), uzak=6.4, goz=1.6),
-    'mutfak-zemin': dict(en=4.6, alt=-1.5, px=(1920, 1080), uzak=5.0, goz=1.6),
-    'bar-zemin': dict(en=5.2, alt=-1.6, px=(1920, 1080), uzak=5.4, goz=1.65),
+    'banyo': dict(en=8.8, alt=-1.9, px=(1920, 1080), uzak=7.4, goz=1.45, ic=3.45, tavan=2.7),
+    'banyo-zemin': dict(en=9.2, alt=-2.3, px=(1920, 1080), uzak=7.4, goz=1.6, ic=3.45, tavan=2.7),
+    'salon': dict(en=8.8, alt=-1.9, px=(1920, 1080), uzak=7.4, goz=1.45, ic=3.45, tavan=2.7),
+    'salon-zemin': dict(en=9.2, alt=-2.3, px=(1920, 1080), uzak=7.4, goz=1.6, ic=3.45, tavan=2.7),
+    'mutfak': dict(en=7.4, alt=-1.2, px=(1920, 1080), uzak=6.8, goz=1.45, ic=3.1, tavan=2.7),
+    'mutfak-zemin': dict(en=8.6, alt=-2.05, px=(1920, 1080), uzak=7.2, goz=1.6, ic=3.1, tavan=2.7),
+    'bar': dict(en=8.6, alt=-1.75, px=(1920, 1080), uzak=7.4, goz=1.5, ic=3.5, tavan=2.9),
+    'bar-zemin': dict(en=9.2, alt=-2.3, px=(1920, 1080), uzak=7.4, goz=1.65, ic=3.5, tavan=2.9),
+    'bar-arka': dict(en=5.6, alt=.12, px=(1920, 1080), uzak=5.6, goz=1.5, ic=2.45, tavan=2.9),
+    'teras-zemin': dict(en=8.8, alt=-2.4, px=(1920, 1080), uzak=7.4, goz=1.65),
+    'balkon-zemin': dict(en=7.6, alt=-2.0, px=(1920, 1080), uzak=6.6, goz=1.6),
     'ebat': dict(en=6.6, alt=-.3, px=(1980, 780), uzak=8.0, goz=1.2),
 }
-# Henüz çizilmemiş geniş kameralar (banyo ve salon böyle çizildi); geçerken karo.js SC de değişmeli:
-# 'mutfak': dict(en=3.4, alt=.55, px=(1920, 1080), uzak=5.0, goz=1.35),
-# 'bar': dict(en=5.8, alt=-0.55, px=(1920, 1080), uzak=6.6, goz=1.4),
-# 'teras-zemin': dict(en=6.6, alt=-1.75, px=(1920, 1080), uzak=6.0, goz=1.65),
-# 'balkon-zemin': dict(en=5.4, alt=-1.35, px=(1920, 1080), uzak=5.4, goz=1.6),
-# 'mutfak-zemin': dict(en=6.0, alt=-1.6, px=(1920, 1080), uzak=5.8, goz=1.6),
-# 'bar-zemin': dict(en=6.6, alt=-1.7, px=(1920, 1080), uzak=6.2, goz=1.65),
 # yakın plan eşya çizimleri: kadrajın ortası, görüntünün oranı olarak (karo.js SC detay ile aynı)
 YAKIN = 2.2
 DETAY = {
-    'banyo': ((0.27, 0.45), (0.5, 0.68), (0.745, 0.45)),
-    'salon': ((0.32, 0.5), (0.72, 0.68)),
-    'mutfak': ((0.38, 0.74), (0.7, 0.74)),
-    'bar': ((0.7, 0.42), (0.36, 0.773)),
-    'bar-arka': ((0.5, 0.24), (0.27, 0.74), (0.76, 0.74)),
-    'banyo-zemin': ((0.26, 0.35), (0.5, 0.45), (0.76, 0.35)),
-    'salon-zemin': ((0.46, 0.35), (0.43, 0.62), (0.75, 0.45)),
-    'teras-zemin': ((0.42, 0.26), (0.4, 0.58), (0.773, 0.3)),
-    'balkon-zemin': ((0.46, 0.36), (0.773, 0.4)),
-    'mutfak-zemin': ((0.27, 0.36), (0.66, 0.24)),
-    'bar-zemin': ((0.27, 0.5), (0.64, 0.32)),
+    'banyo': ((.3, .42), (.53, .55), (.72, .42)),
+    'banyo-zemin': ((.3, .4), (.53, .5), (.72, .4)),
+    'salon': ((.35, .45), (.7, .55)),
+    'salon-zemin': ((.3, .42), (.47, .5), (.7, .47)),
+    'mutfak': ((.36, .5), (.63, .5)),
+    'mutfak-zemin': ((.38, .45), (.62, .45)),
+    'bar': ((.64, .4), (.36, .4)),
+    'bar-zemin': ((.38, .5), (.64, .4)),
+    'bar-arka': ((.5, .3), (.3, .6), (.7, .6)),
+    'teras-zemin': ((.35, .45), (.62, .45)),
+    'balkon-zemin': ((.4, .45), (.64, .45)),
 }
 A = AYAR[AD]
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -350,6 +344,29 @@ def duvar(z0, z1, var=True):
     return q
 
 
+def oda(sag=None):
+    """Yan duvarlar, tavan, soldaki pencere. Yalnız kameraya görünür; karolanan yüzeylerin ışığını değiştirmez."""
+    w, h, ar, on = A['ic'], A['tavan'], (1.62 if AD in ('bar', 'bar-zemin') else .01), -A['uzak'] - .5; q = []
+    m = mat('yanduvar', '#e6e1d7', .9); t = mat('tavan', '#f6f4ef', .95, parla=.12); b = mat('supurge', '#f3f1ec', .6)
+    for k in (-1, 1): q.append(ekle('yan', [(k * w, ar, 0), (k * w, on, 0), (k * w, on, h), (k * w, ar, h)], [(0, 1, 2, 3)], m, False)); q.append(kutu((.016, ar - on, .09), (k * (w - .008), (ar + on) / 2, .045), b, .002))
+    q.append(ekle('tavan', [(-w, ar, h), (w, ar, h), (w, on, h), (-w, on, h)], [(0, 1, 2, 3)], t, False))
+    # pencere: gün ışığı soldan geldiği için sol duvarda
+    y0, y1, z0, z1 = -2.45, -1.05, .62, 2.25; x = -w + .01; cam = mat('gunisigi', '#dcecfb', 1, parla=1.05); ce = mat('cerceve', '#fbfaf7', .5)
+    q.append(kutu((.01, y1 - y0, z1 - z0), (x, (y0 + y1) / 2, (z0 + z1) / 2), cam, 0))
+    for y in (y0, (y0 + y1) / 2, y1): q.append(kutu((.05, .05, z1 - z0 + .05), (x + .015, y, (z0 + z1) / 2), ce, .003))
+    for z in (z0, z0 + (z1 - z0) * .68, z1): q.append(kutu((.05, y1 - y0, .05), (x + .015, (y0 + y1) / 2, z), ce, .003))
+    q.append(kutu((.16, y1 - y0 + .16, .035), (x + .07, (y0 + y1) / 2, z0 - .03), ce, .004))
+    if sag == 'tablo':
+        for i, r in enumerate(('#c9573a', '#1c7f8c')):
+            y = -1.15 - i * .82; q.append(kutu((.03, .62, .84), (w - .015, y, 1.5), MESE, .003)); q.append(kutu((.008, .56, .78), (w - .033, y, 1.5), KREM, 0)); q.append(kutu((.008, .30, .44), (w - .038, y, 1.5), mat('resim%d' % i, r, .8), .0))
+    if sag == 'kapi':
+        K = mat('ickapi', '#f4f1ea', .5); q.append(kutu((.05, 1.0, 2.14), (w - .02, -1.9, 1.07), ce, .004)); q.append(kutu((.03, .84, 2.04), (w - .045, -1.9, 1.02), K, .003))
+        for z, e in ((1.45, .86), (.55, .62)): q.append(kutu((.012, .60, e), (w - .062, -1.9, z), K, .006))
+        q.append(boru([(w - .06, -1.56, 1.02), (w - .11, -1.56, 1.02), (w - .11, -1.68, 1.02)], .009, PIRINC, False))
+    if sag == 'tahta': q.append(kutu((.03, 1.5, 1.0), (w - .015, -1.6, 1.62), SIYAH, .004)); q += [kutu((.006, .5 + .12 * (i % 3), .03), (w - .033, -1.45, 1.95 - i * .13), KREM, 0) for i in range(5)]
+    for o in q: gizle(o, diffuse=False, glossy=False, shadow=False, transmission=False)
+
+
 def delikli(x0, x1, z0, z1, y, delik=None):
     """Karolanan, duvardan önde veya arkada duran yüz; delik: ocak ağzı gibi boşluk (x0, x1, z0, z1)."""
     k = lambda a, b, c, e: ekle('YUZ', [(a, y, c), (b, y, c), (b, y, e), (a, y, e)], [(0, 1, 2, 3)], SIVA, False)
@@ -478,8 +495,9 @@ def banyo():
     dusakabin(1.15, .90)
     saksi((-2.72, -.42, 0), .20, .36, MERCAN); bitki((-2.72, -.42, .31), 1.0, 22, 5, .05)
     havluluk(2.98, 1.15)
-    if ZEM: saksi((3.08, -.50, 0), .15, .28, TURKUAZ); bitki((3.08, -.50, .23), .62, 20, 8, .055)
-    dunya('#dbe8f7', .62); gunes(3.6, (-.1, -1.45, 0) if ZEM else (.2, 0, .72)); oda_yansimasi()
+    saksi((3.08, -.50, 0), .15, .28, TURKUAZ); bitki((3.08, -.50, .23), .62, 20, 8, .055)
+    kilim = kumas('kilim', '#e7dcc8'); kutu((.95, .55, .018), (.10, -1.55, .009), kilim, .004)
+    oda('kapi'); dunya('#dbe8f7', .62); gunes(3.6, (-.1, -1.45, 0) if ZEM else (.2, 0, .72)); oda_yansimasi()
 
 
 def koy_sabun(y):
@@ -547,7 +565,7 @@ def mutfak():
     if ZEM:
         sandalye((-1.22, -1.52, 0), 2.5); masa((-.80, -1.12, 0), .34, .74)
         saksi((1.78, -.98, 0), .17, .30, MERCAN); bitki((1.78, -.98, .25), .8, 20, 5, .05)
-    dunya('#dbe8f7', .62); gunes(3.6, (.35, -1.6, 0) if ZEM else (.25, 0, 1.38)); oda_yansimasi()
+    oda('tablo'); dunya('#dbe8f7', .62); gunes(3.6, (.35, -1.6, 0) if ZEM else (.25, 0, 1.38)); oda_yansimasi()
 
 
 def espresso(mx, my, zt):
@@ -618,7 +636,7 @@ def bar():
         masa((-1.12, -1.75, 0), .32, .74); sandalye((-1.62, -1.98, 0), -1.1); sandalye((-.62, -1.6, 0), 1.75)
         for o in fincan(TURKUAZ, .042, True): o.location = (-1.06, -1.80, .746)
     for i, x in enumerate((-2.74, -1.66, -.58, .52, 1.62, 2.70)): tabure((x, -.60, 0), .70, .165, .5 + i * .35, MESE, SIYAH)
-    dunya('#c9d8ea', .5 if ZEM else .34); alan((-3.4, -4.4, 3.3), (0, 0, .8), (2.2, 1.6), 190, '#fff1de'); alan((3.6, -3.5, 2.2), (.5, 0, .8), (1.5, 1.5), 40, '#cfe0ff'); oda_yansimasi()
+    oda('tahta'); dunya('#c9d8ea', .5 if ZEM else .34); alan((-3.4, -4.4, 3.3), (0, 0, .8), (2.2, 1.6), 190, '#fff1de'); alan((3.6, -3.5, 2.2), (.5, 0, .8), (1.5, 1.5), 40, '#cfe0ff'); oda_yansimasi()
 
 
 def grup(f, yer, don):
@@ -739,7 +757,7 @@ def salon():
         l = bpy.data.lights.new('ates', 'POINT'); l.energy = 7; l.shadow_soft_size = .08; l.color = rgb('#ff9a45')[:3]; k = bpy.data.objects.new('ates', l); k.location = (1.1, -.30, .52); sc.collection.objects.link(k)
         berjer((2.02, -.78, 0), -.55, KIREMIT); saksi((-2.24, -.30, 0), .15, .28, TURKUAZ); bitki((-2.24, -.30, .23), .8, 20, 5, .05)
         saksi((2.80, -.34, 0), .20, .38, KREM); bitki((2.80, -.34, .33), 1.15, 24, 7, .05)
-    dunya('#dbe8f7', .62); gunes(3.6, (.1, -1.5, 0) if ZEM else (.35, 0, 1.2)); oda_yansimasi()
+    oda('tablo'); dunya('#dbe8f7', .62); gunes(3.6, (.1, -1.5, 0) if ZEM else (.35, 0, 1.2)); oda_yansimasi()
 
 
 def ortanca(yer, r, m, tohum):
@@ -758,7 +776,7 @@ def fener(yer, h):
 
 def pergola():
     """Kadrajda yok; zemine çizgi çizgi gölge düşürür."""
-    for i in range(18): gizle(kutu((.09, 10, .05), (-6.2 + i * .52, -3.4, 3.0), MESE, 0), camera=False, glossy=False)
+    for i in range(18): gizle(kutu((.09, 10, .05), (-6.2 + i * .68, -3.4, 3.0), MESE, 0), camera=False, glossy=False)
 
 
 def gok():
@@ -789,7 +807,7 @@ def teras():
     kapak = torna([(0, -.31), (.20, -.31), (.215, -.30), (.215, .30), (.20, .31), (0, .31)], (1.72, -.33, .99), SIYAH, 64, (0, math.pi / 2, 0)); boru([(1.52, -.565, 1.04), (1.92, -.565, 1.04)], .011, CELIK, False)
     for x in (1.54, 1.90): boru([(x, -.53, 1.04), (x, -.565, 1.04)], .008, CELIK, False)
     saksi((-2.45, -.45, 0), .22, .40, MERCAN); bitki((-2.45, -.45, .34), 1.0, 24, 5, .05); saksi((2.72, -.48, 0), .22, .40, TURKUAZ); bitki((2.72, -.48, .34), 1.0, 24, 9, .05); saksi((.98, -.30, 0), .17, .32, KREM); ortanca((.98, -.30, .28), .22, mat('cicek', '#e2587a', .6), 4)
-    fener((.98, -.72, 0), .36); fener((.78, -.88, 0), .25); pergola()
+    saksi((-3.62, -.50, 0), .26, .46, KREM); bitki((-3.62, -.50, .40), 1.35, 26, 15, .055); saksi((3.66, -.56, 0), .26, .46, MERCAN); bitki((3.66, -.56, .40), 1.3, 26, 19, .055); berjer((2.9, -1.68, 0), -.95, LACI); tabure((2.1, -1.78, 0), .42, .18, .3); fener((.98, -.72, 0), .36); fener((.78, -.88, 0), .25); pergola()
     dunya('#cfe2fb', .8); gunes(4.2, (0, 0, 0), (.55, .5, -.8), False); oda_yansimasi()
 
 
@@ -806,29 +824,30 @@ def balkon():
         x = -13.6 + i * 2.3; m = mat('cephe%d' % i, ('#e8d9bf', '#d9b79a', '#efe9dd', '#c98f70')[i % 4], .9); kutu((2.2, 2, 12), (x, 12, -6 + r.uniform(0, 1.4)), m, 0)
         for a in (-.6, 0, .6):
             for b in range(4): kutu((.34, .04, .62), (x + a, 10.99, -.3 - b * 1.25), mat('pen', '#4a5a66', .2), 0)
-    for i in range(22): bitki((-5.6 + i * .55, 3.2 + .5 * (i % 3), -1.9), 1.7 + .25 * (i % 3), 26, 200 + i, .09, 1.1)
+    for i in range(27): bitki((-7.1 + i * .55, 3.2 + .5 * (i % 3), -1.9), 1.7 + .25 * (i % 3), 26, 200 + i, .09, 1.1)
     # korkuluğa asılı çiçeklikler
-    for x, m, t in ((-2.15, '#f2efe8', 5), (-1.05, '#e2587a', 3), (1.05, '#f2efe8', 9), (2.15, '#e2587a', 7)):
+    for x, m, t in ((-3.25, '#e2587a', 15), (3.25, '#f2efe8', 19), (-2.15, '#f2efe8', 5), (-1.05, '#e2587a', 3), (1.05, '#f2efe8', 9), (2.15, '#e2587a', 7)):
         kutu((.72, .17, .16), (x, -.04, .87), KREM, .008); c = mat('c%d' % t, m, .6)
         for k in (-.22, 0, .22): ortanca((x + k, -.04, .92), .125, c, t + int(k * 100))
     masa((-.10, -1.02, 0), .30, .72); sandalye((-.72, -1.10, 0), -1.35); sandalye((.52, -.95, 0), 1.35)
     for o in fincan(TURKUAZ, .042, True): o.location = (-.20, -1.08, .726)
     for o in fincan(MERCAN, .042, True): o.location = (.06, -.96, .726)
     saksi((1.55, -.40, 0), .19, .34, TURKUAZ); bitki((1.55, -.40, .29), .9, 22, 5, .05); saksi((1.16, -.24, 0), .11, .19, MERCAN); bitki((1.16, -.24, .16), .42, 18, 8, .05)
-    tabure((2.18, -.62, 0), .42, .17, .3); saksi((-2.25, -.40, 0), .20, .36, MERCAN); bitki((-2.25, -.40, .31), 1.0, 22, 9, .05); saksi((-1.62, -.32, 0), .16, .30, KREM); bitki((-1.62, -.32, .25), .62, 20, 12, .06); fener((-1.28, -.5, 0), .32)
+    saksi((-3.3, -.5, 0), .22, .40, KREM); bitki((-3.3, -.5, .34), 1.15, 24, 25, .05); saksi((3.35, -.52, 0), .22, .40, MERCAN); bitki((3.35, -.52, .34), 1.1, 24, 29, .05); tabure((2.18, -.62, 0), .42, .17, .3); saksi((-2.25, -.40, 0), .20, .36, MERCAN); bitki((-2.25, -.40, .31), 1.0, 22, 9, .05); saksi((-1.62, -.32, 0), .16, .30, KREM); bitki((-1.62, -.32, .25), .62, 20, 12, .06); fener((-1.28, -.5, 0), .32)
     dunya('#cfe2fb', .75); gunes(4.0, (0, 0, 0), (.62, -.55, -.75), False); oda_yansimasi()
 
 
 def bar_arka():
     """Barın içinden: tezgâhın arkasındaki duvar."""
     global D
-    D = duvar(.8, 3.0); zt = .92; kutu((6, .62, .05), (0, -.31, zt - .025), KUVARS, .005); kutu((6, .56, .5), (0, -.29, .62), CEVIZ, .003)
+    D = duvar(.8, 3.0); zt = .92; kutu((6, .62, .05), (0, -.31, zt - .025), KUVARS, .005); kutu((6, .56, 1.2), (0, -.29, .27), CEVIZ, .003)
+    for i in range(-4, 5): kutu((.006, .004, .86), (i * .62, -.571, .44), SIYAH, 0); boru([(i * .62 + .05, -.595, .62), (i * .62 + .05, -.595, .80)], .006, PIRINC, False)
     espresso(-.62, -.31, zt)
     # raflar: seyrek, duvar görünsün
     fb = [fincan(m, .04) for m in (BEYAZ, TURKUAZ, MERCAN, KREM)]; sb = [sise(m, h, r) for m, h, r in ((YCAM, .27, .034), (KCAM, .245, .032), (KREM, .25, .033), (KCAM, .22, .036))]; kb = [kavanoz(m, h, .047) for m, h in ((MERCAN, .13), (KOBALT, .15), (KREM, .14))]
-    for z, a, b in ((1.93, -.98, .98), (2.27, -.98, .98)):
+    for z, a, b in ((1.93, -1.75, 1.75), (2.27, -1.75, 1.75)):
         kutu((b - a + .1, .20, .032), ((a + b) / 2, -.10, z), CEVIZ, .004); alan(((a + b) / 2, -.11, z - .02), ((a + b) / 2, -.04, z - 1), (b - a, .02), 2.6, '#ffc98a')
-        for x in (a + .12, b - .12): kutu((.02, .16, .008), (x, -.08, z - .02), PIRINC, .001)
+        for x in (a + .12, 0, b - .12): kutu((.02, .16, .008), (x, -.08, z - .02), PIRINC, .001)
         x = a + .03; u = z + .016
         while x < b - .06:
             t = R.random()
@@ -846,7 +865,7 @@ def bar_arka():
     for i in range(3):
         for j in range(3 - (i == 2)): koy(f, (1.08 + i * .105, -.2, zt + j * .044), -.4)
     sakla(f); torna([(0, 0), (.05, 0), (.075, .03), (.08, .09), (.055, .15), (.034, .18), (.04, .195), (.034, .195), (0, .17)], (-1.33, -.2, zt), KREM, 72); okaliptus((-1.33, -.2, zt + .17), .42, 4, 7)
-    dunya('#c9d8ea', .4); alan((-2.6, -3.6, 3.2), (0, 0, 1.4), (2.2, 1.6), 150, '#fff1de'); alan((3.0, -3.2, 2.2), (.4, 0, 1.4), (1.5, 1.5), 40, '#cfe0ff'); oda_yansimasi()
+    oda(); dunya('#c9d8ea', .4); alan((-2.6, -3.6, 3.2), (0, 0, 1.4), (2.2, 1.6), 150, '#fff1de'); alan((3.0, -3.2, 2.2), (.4, 0, 1.4), (1.5, 1.5), 40, '#cfe0ff'); oda_yansimasi()
 
 
 globals()[AD.replace('-zemin', '').replace('-', '_')]()
