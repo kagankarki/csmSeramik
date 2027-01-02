@@ -6,11 +6,14 @@ Statik site, derleme adımı yok. Vercel'de **Framework Preset: Other** seçip o
 - `stil.css` – tasarım (renkler logodan: siyah, beyaz, turuncu)
 - `logo/` – csmseramik.com'daki logo: üst çubuk, altbilgi ve sekme ikonu; `logo/ref/` referans logoları (csmseramik.com'daki toplu görselden kesildi)
 - `urunler.js` – ürün listesi (ad, marka, ebat, renk)
+- Ürün gizleme: `urunler.js` içinde `"gizli": 1` olan ürün silinmez ama hiçbir yerde görünmez. Liste mağazanın stok dosyasındaki ürünlerdir; eski ürünler gizlidir. Değişiklikten sonra `araclar/` adımlarını çalıştırın.
+- `blender/karolar.py` – temiz fotoğrafı olmayan karoların (Verano, metro, Atelier, düz renkler, bar çubukları, Panorama ve Travertino Gri) modeli; `karo/` dosyalarını üretir. Rengi tahmin olanlar `RENK_TAHMIN` listesindedir.
 - `karo/` – ürün fotoğraflarından düzleştirilmiş karo yüzleri (`<id>.jpg`, `n` adet yan yana)
 - `karo.js` – karo çizimi, döşeme düzenleri, render katmanlarının birleştirilmesi
 - `app.js` – stüdyo, katalog, teklif listesi, uygulama galerisi, Mainzu, kataloglar, form
 - Mekânlar `app.js` içindeki `ODA` listesindedir: banyo, salon, teras, balkon, tezgâh arkası (mutfak) ve bar önü. Duvarın ve zeminin karosu ayrı seçilir, ikisi aynı sahnede görünür. Zeminde karolar kuş bakışı döşenir, `karo.js` planı perspektife yatırır; kamera ölçüleri (`SC`) `sahneler.py` içindeki `AYAR` ile aynı olmalıdır.
 - Mekânın içindeki bölümler (duş içi, duş zemini, küvet arkası, şömine, barbekü, ocak arkası, masa altı...) kendi karosunu alır. Listeleri ve santimetre olarak sınırları `karo.js` içinde `BOL`, hangi sahnede göründükleri `SC` içinde `bol` alanındadır. Karosu seçilmemiş bölüm bağlı olduğu duvara veya zemine uyar. `der` alanı olanlar (şömine, barbekü, bar arkası) duvardan önde veya arkadadır; sınırları `sahneler.py` içindeki modelle aynı olmalıdır.
+- Eşyaların üstünde yazan yükseklikler `karo.js` içindeki `OLCU` listesindedir. Modeldeki gerçek ölçülerdir; `sahneler.py` içinde bir eşyanın boyu değişirse burası da değişmelidir. Cetvel düğmesi ölçüleri gizler.
 - `sahne/` – Blender katmanları: `-on` (eşyalar), `-isik` (duvar ve zemindeki ışık ve gölge), `-parlak` (sır yansıması)
 - `sahne/<ad>-d1.webp` ... – yakınlaşınca eşyaları net gösteren sık pikselli çizimler. Yerleri `karo.js` içinde `detay`, `sahneler.py` içinde `DETAY` listesindedir, ikisi aynı olmalıdır.  Üretmek için: `python blender/sahneler.py banyo 0.85 72 sahne detay`
 - `blender/sahneler.py` – sahnelerin modeli; katmanları yeniden üretir

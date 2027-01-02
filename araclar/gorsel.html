@@ -4,7 +4,7 @@
 // Her ürün için mekân görseli (1200 × 900 jpg) ve yakın doku görseli (640 × 640 webp) çizip sunucuya yazdırır
 async function uret(bas = 0, son = K.P.length) {
   const box = (w, h) => { const d = Math.min(2, devicePixelRatio || 1); return { width: w / d, height: h / d }; }, yaz = async (c, ad, t, q) => { const b = await new Promise(r => c.toBlob(r, t, q)); const r = await fetch('/kaydet/' + ad, { method: 'POST', body: b }); if (!r.ok) throw new Error(ad); return b.size; };
-  const yan = K.P.find(p => p.ad === 'Sky Bej Mat'), yuz = p => ({ p, pat: K.defPat(p), derz: '#eeeeea', over: new Map() }); await K.load(yan); let n = 0, top = 0;
+  const yan = K.P.find(p => p.slug === 'tibetstone-bej'), yuz = p => ({ p, pat: K.defPat(p), derz: '#eeeeea', over: new Map() }); await K.load(yan); let n = 0, top = 0;
   for (const p of K.P.slice(bas, son)) {
     const [oda, , yer] = MEKAN(p, p.id), s = K.SC[oda], y = {}; await Promise.all([K.load(p), K.sahne(oda).ok]); if (!K.imgs.get(p.slug).hazir || !K.sahne(oda).hazir) throw new Error('eksik ' + p.slug);
     if (s.taban) y.zemin = yuz(yer === 'zemin' ? p : yan); if (s.duvar) y.duvar = yer === 'zemin' ? null : yuz(p);
