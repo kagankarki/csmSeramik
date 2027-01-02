@@ -9,7 +9,7 @@ window.URUNLER = [
   {"id": "horizon-antrasit", "ad": "Horizon Antrasit", "marka": "Ege Seramik", "w": 60, "h": 120, "renk": "Siyah", "gor": "Mermer", "n": 1, "c": "#52514d"},
   {"id": "horizon-taupe", "ad": "Horizon Taupe", "marka": "Ege Seramik", "w": 60, "h": 120, "renk": "Kahve", "gor": "Mermer", "n": 1, "c": "#9f9389"},
   {"id": "mistral-beyaz", "ad": "Mistral Beyaz", "marka": "Ege Seramik", "w": 60, "h": 120, "renk": "Beyaz", "gor": "Mermer", "n": 1, "c": "#f2f2f1"},
-  {"id": "moonwalk-acik-gri", "ad": "Moonwalk Açık Gri", "marka": "Ege Seramik", "w": 60, "h": 120, "renk": "Gri", "gor": "Mermer", "n": 1, "c": "#d4d4d4", "gizli": 1},
+  {"id": "moonwalk-acik-gri", "ad": "Moonwalk Açık Gri", "marka": "Ege Seramik", "w": 60, "h": 120, "renk": "Gri", "gor": "Mermer", "n": 1, "c": "#d4d4d4"},
   {"id": "moonwalk-krem", "ad": "Moonwalk Krem", "marka": "Ege Seramik", "w": 60, "h": 120, "renk": "Bej", "gor": "Mermer", "n": 1, "c": "#e7e3db"},
   {"id": "moonwalk-taupe", "ad": "Moonwalk Taupe", "marka": "Ege Seramik", "w": 60, "h": 120, "renk": "Kahve", "gor": "Mermer", "n": 1, "c": "#a39388"},
   {"id": "nevada-siyah-beyaz", "ad": "Nevada Siyah Beyaz", "marka": "Ege Seramik", "w": 60, "h": 120, "renk": "Siyah", "gor": "Mermer", "n": 1, "c": "#161616"},
